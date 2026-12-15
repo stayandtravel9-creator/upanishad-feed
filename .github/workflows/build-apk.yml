@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,3 +35,20 @@ jobs:
         with:
           name: upanishad-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+      # A direct download link for the phone: Releases > Latest build.
+      - name: Publish the APK as the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Upanishad.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest Upanishad.apk --title "Latest build" --notes "Built from ${GITHUB_SHA}" --target "${GITHUB_SHA}"
+      # The same file on a one-commit branch named apk (replaced on every build).
+      - name: Keep the APK on the apk branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir /tmp/apk-branch && cp Upanishad.apk /tmp/apk-branch/ && cd /tmp/apk-branch
+          git init -q -b apk && git add Upanishad.apk
+          git -c user.name="apk-build" -c user.email="apk-build@users.noreply.github.com" commit -q -m "APK built from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk

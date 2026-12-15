@@ -32,7 +32,7 @@ The feed currently has 12 of the 119 verses. Add the rest in `src/data/katha.ts`
 
 ## Getting an APK
 
-Every push to `main` builds an APK on GitHub: open the **Actions** tab, pick the latest run, and download `upanishad-apk`. This APK is signed with a test key. It installs fine on your phone but cannot go on the Play Store; that needs your own signing key.
+Every push to `main` builds an APK on GitHub. Download it from **Releases > Latest build** (`Upanishad.apk`). This APK is signed with a test key. It installs fine on your phone but cannot go on the Play Store; that needs your own signing key.
 
 To run it on your laptop instead: `npm install`, then `npx expo start`.
 
