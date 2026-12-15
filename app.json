@@ -1,25 +1,29 @@
 {
   "expo": {
-    "name": "upanishad-app",
-    "slug": "upanishad-app",
-    "version": "1.0.0",
+    "name": "Upanishad",
+    "slug": "upanishad-feed",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
+    "backgroundColor": "#0F1218",
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#0F1218" }
+      ]
+    ],
     "android": {
+      "package": "me.rajeevshivah.upanishad",
+      "versionCode": 1,
+      "permissions": ["VIBRATE"],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0F1218",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
     }
   }
 }

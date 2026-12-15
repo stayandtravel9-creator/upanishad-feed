@@ -1,0 +1,81 @@
+import React, { useCallback, useState } from 'react';
+import { FlatList, NativeScrollEvent, NativeSyntheticEvent, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useStore } from '../store';
+import { c } from '../theme';
+import { FeedItem, PaywallItem } from '../types';
+import { VerseCard } from '../components/VerseCard';
+import { QuestionCard } from '../components/QuestionCard';
+import { PracticeCard } from '../components/PracticeCard';
+import { PaywallCard } from '../components/PaywallCard';
+import { FlagSheet } from '../components/FlagSheet';
+import { EditSheet } from '../components/EditSheet';
+import { BookmarkIcon, GearIcon } from '../components/Icons';
+
+export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'saved') => void; visible: boolean }) {
+  const { feed, t } = useStore();
+  const insets = useSafeAreaInsets();
+  const [height, setHeight] = useState(0);
+  const [active, setActive] = useState(0);
+  const [flagging, setFlagging] = useState<FeedItem | null>(null);
+  const [editing, setEditing] = useState<FeedItem | null>(null);
+  const top = insets.top + 68;
+  const bottom = insets.bottom + 28;
+
+  const onEnd = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (height > 0) setActive(Math.round(e.nativeEvent.contentOffset.y / height));
+    },
+    [height],
+  );
+
+  const render = ({ item, index }: { item: FeedItem | PaywallItem; index: number }) => (
+    <View style={{ height }}>
+      {item.type === 'verse' && <VerseCard verse={item} top={top} bottom={bottom} onFlag={setFlagging} onEdit={setEditing} />}
+      {item.type === 'question' && <QuestionCard item={item} top={top} bottom={bottom} onEdit={setEditing} />}
+      {item.type === 'practice' && (
+        <PracticeCard item={item} active={visible && index === active} top={top} bottom={bottom} onEdit={setEditing} />
+      )}
+      {item.type === 'paywall' && <PaywallCard top={top} bottom={bottom} />}
+    </View>
+  );
+
+  const current = feed[active];
+  const onSaffron = current?.type === 'question';
+
+  return (
+    <View style={st.wrap} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+      {height > 0 && (
+        <FlatList
+          data={feed}
+          keyExtractor={(i) => i.id}
+          renderItem={render}
+          extraData={[active, visible, height]}
+          pagingEnabled
+          showsVerticalScrollIndicator={false}
+          getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
+          onMomentumScrollEnd={onEnd}
+          windowSize={3}
+          initialNumToRender={2}
+          keyboardShouldPersistTaps="handled"
+        />
+      )}
+      <View style={[st.bar, { top: insets.top + 8 }]} pointerEvents="box-none">
+        <Pressable style={st.icon} onPress={() => onOpen('saved')} accessibilityRole="button" accessibilityLabel={t('savedTitle')}>
+          <BookmarkIcon size={22} color={onSaffron ? c.ink : c.text} />
+        </Pressable>
+        <Pressable style={st.icon} onPress={() => onOpen('settings')} accessibilityRole="button" accessibilityLabel={t('settings')}>
+          <GearIcon color={onSaffron ? c.ink : c.text} />
+        </Pressable>
+      </View>
+      <FlagSheet item={flagging} onClose={() => setFlagging(null)} />
+      <EditSheet item={editing} onClose={() => setEditing(null)} />
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  wrap: { flex: 1, backgroundColor: c.ground },
+  bar: { position: 'absolute', right: 14, flexDirection: 'row', gap: 2 },
+  icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+});

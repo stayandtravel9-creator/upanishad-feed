@@ -1,0 +1,32 @@
+import React from 'react';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { c } from '../theme';
+
+type P = { size?: number; color?: string; filled?: boolean };
+const base = (size: number) => ({ width: size, height: size, viewBox: '0 0 24 24', fill: 'none' as const });
+const stroke = (color: string) => ({ stroke: color, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const });
+
+export const BookmarkIcon = ({ size = 20, color = c.accent, filled }: P) => (
+  <Svg {...base(size)}><Path d="M6 3h12v18l-6-4-6 4z" {...stroke(color)} fill={filled ? color : 'none'} /></Svg>
+);
+export const ShareIcon = ({ size = 20, color = c.ink }: P) => (
+  <Svg {...base(size)}><Path d="M12 15V4M8 8l4-4 4 4M4 14v6h16v-6" {...stroke(color)} /></Svg>
+);
+export const FlagIcon = ({ size = 20, color = c.muted }: P) => (
+  <Svg {...base(size)}><Path d="M5 21V4M5 4h11l-2 4 2 4H5" {...stroke(color)} /></Svg>
+);
+export const PencilIcon = ({ size = 20, color = c.accent }: P) => (
+  <Svg {...base(size)}><Path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" {...stroke(color)} /></Svg>
+);
+export const BackIcon = ({ size = 22, color = c.text }: P) => (
+  <Svg {...base(size)}><Path d="M15 5l-7 7 7 7" {...stroke(color)} /></Svg>
+);
+export const GearIcon = ({ size = 22, color = c.text }: P) => (
+  <Svg {...base(size)}>
+    <Circle cx="12" cy="12" r="3" {...stroke(color)} />
+    <Path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" {...stroke(color)} />
+  </Svg>
+);
+export const CheckIcon = ({ size = 20, color = c.accent }: P) => (
+  <Svg {...base(size)}><Path d="M5 12l5 5 9-10" {...stroke(color)} /></Svg>
+);
