@@ -10,12 +10,19 @@ A scroll feed for the Katha Upanishad: one Sanskrit verse per card, tap to see t
 - **Save and share** a verse. **Report** a mistake from any verse card.
 - **Editor mode** (Settings): correct any verse or meaning from the pencil on its card, change the paywall, read reports.
 - **Paywall**: off by default. When on, readers see a set number of free cards, then a subscribe card.
+- **Opening question**: asked once on first launch, before anything is shown. The answer stays on the phone.
+- **Meditate**: the reader picks a reason and experience level, gets a plan, chooses daily times, reads the day's instruction and sits with a timer and an end alarm.
+- **Verses open with practice**: on by default. A few cards are open at the start; each completed sitting opens more. Paying does not skip it.
+
+Everything in the last three is edited in the app: Settings > Editor mode > Meditation and progress.
 
 ## Where things are
 
 | What | File |
 |---|---|
 | Verses, meanings, pause cards | `src/data/katha.ts` |
+| Meditation plans, daily instructions, opening question (starting values) | `src/data/meditation.ts` |
+| Reminders and the end alarm | `src/notify.ts` |
 | Server address, editor PIN, paywall defaults | `src/config.ts` |
 | Every label in Hindi and English | `src/strings.ts` |
 | Colours and fonts | `src/theme.ts` |
@@ -35,6 +42,7 @@ To run it on your laptop instead: `npm install`, then `npx expo start`.
 
 - Editor mode opens with the PIN in `src/config.ts` (`1008`). Your edits and paywall settings stay on your phone only.
 - Reports are stored on the phone that made them.
+- Meditation edits also stay on your phone only. Reminders, the timer and the alarm work without a server.
 - The Subscribe button says payments are not connected yet.
 
 ## With the server
@@ -58,6 +66,10 @@ Use Razorpay **test mode** first. The server logic is covered by `npm test` in `
 
 Known limit: a subscription is tied to the phone, because there is no login yet. A reader who changes phones would need a login to get it back.
 
+## About the alarm
+
+The timer keeps the screen awake and vibrates until Stop is tapped. A phone notification with sound is also scheduled for the end time, so it rings if the screen was locked. Some phones delay or mute notifications in battery-saver mode.
+
 ## Content note
 
-The Hindi and English meanings were drafted for this app and should be reviewed before public release. The Sanskrit lines are split at the pada breaks, with sandhi opened at the break where needed.
+The Hindi and English meanings and the meditation instructions were drafted for this app and should be reviewed before public release. The Sanskrit lines are split at the pada breaks, with sandhi opened at the break where needed.

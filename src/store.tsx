@@ -3,7 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { config } from './config';
 import { api, online } from './api';
 import { katha } from './data/katha';
-import { FeedItem, Flag, FlagReason, Lang, LangMode, Override, Overrides, PaywallConfig, PaywallItem } from './types';
+import { Bi, FeedItem, Flag, FlagReason, GateConfig, GateItem, Lang, LangMode, MedConfig, MedPlan, Override, Overrides, PaywallConfig, PaywallItem, SettingKey } from './types';
+import { defaultGate, defaultMeditation, defaultOpening } from './data/meditation';
 import { StringKey, tr } from './strings';
 
 type Persisted = {
@@ -17,6 +18,12 @@ type Persisted = {
   subscriber: boolean;
   editorKey: string | null;
   deviceId: string;
+  opened: boolean; // has answered (or passed) the opening question
+  opening: Bi;
+  meditation: MedConfig;
+  gate: GateConfig;
+  plan: MedPlan | null;
+  sittings: number; // completed sittings, ever
 };
 
 const KEY = 'upanishad.state.v1';
@@ -24,7 +31,7 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 
 const initial: Persisted = {
   mode: 'switch',
-  lang: 'hi',
+  lang: 'en',
   saved: [],
   notes: {},
   overrides: {},
@@ -33,13 +40,19 @@ const initial: Persisted = {
   subscriber: false,
   editorKey: null,
   deviceId: '',
+  opened: false,
+  opening: defaultOpening,
+  meditation: defaultMeditation,
+  gate: defaultGate,
+  plan: null,
+  sittings: 0,
 };
 
 type Store = Persisted & {
   ready: boolean;
   t: (key: StringKey) => string;
   items: FeedItem[]; // every card, with edits applied
-  feed: (FeedItem | PaywallItem)[]; // what this reader sees
+  feed: (FeedItem | PaywallItem | GateItem)[]; // what this reader sees
   editor: boolean;
   setMode: (m: LangMode) => void;
   setLang: (l: Lang) => void;
@@ -52,6 +65,12 @@ type Store = Persisted & {
   loadFlags: () => Promise<Flag[]>;
   resolveFlag: (id: string) => Promise<void>;
   setPaywall: (p: PaywallConfig) => Promise<void>;
+  setSetting: <K extends SettingKey>(name: K, value: Persisted[K]) => Promise<void>;
+  completeOpening: (answer: string) => void;
+  startPlan: (reasonId: string, levelId: string, times: string[]) => void;
+  setPlanTimes: (times: string[]) => void;
+  clearPlan: () => void;
+  recordSitting: () => void;
   startSubscription: () => Promise<string | null>;
   refreshEntitlement: () => Promise<boolean>;
 };
@@ -103,7 +122,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           setState((s) => ({
             ...s,
             overrides: boot.overrides || {},
-            paywall: boot.paywall || s.paywall,
+            paywall: boot.settings?.paywall || s.paywall,
+            meditation: boot.settings?.meditation || s.meditation,
+            gate: boot.settings?.gate || s.gate,
+            opening: boot.settings?.opening || s.opening,
             subscriber: !!ent.active,
           }));
         } catch {}
@@ -123,12 +145,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const items = useMemo(() => applyOverrides(katha, state.overrides), [state.overrides]);
   const editor = !!state.editorKey;
 
-  const feed = useMemo<(FeedItem | PaywallItem)[]>(() => {
+  // What the reader sees: first the practice gate (verses open as you sit),
+  // then the paywall. Editor mode always sees everything.
+  const feed = useMemo<(FeedItem | PaywallItem | GateItem)[]>(() => {
+    if (editor) return items;
+    let list: (FeedItem | PaywallItem | GateItem)[] = items;
+    const g = state.gate;
+    const open = Math.max(1, g.initialCards + state.sittings * g.cardsPerSitting);
+    if (g.enabled && open < items.length) list = [...items.slice(0, open), { id: 'gate', type: 'gate' }];
     const p = state.paywall;
-    const locked = p.enabled && !state.subscriber && !editor;
-    if (!locked || items.length <= p.freeCards) return items;
-    return [...items.slice(0, Math.max(1, p.freeCards)), { id: 'paywall', type: 'paywall' }];
-  }, [items, state.paywall, state.subscriber, editor]);
+    const free = Math.max(1, p.freeCards);
+    if (p.enabled && !state.subscriber && free < list.length) list = [...items.slice(0, free), { id: 'paywall', type: 'paywall' }];
+    return list;
+  }, [items, state.paywall, state.gate, state.sittings, state.subscriber, editor]);
 
   const store: Store = {
     ...state,
@@ -197,14 +226,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
       setState((s) => ({ ...s, flags: s.flags.map((x) => (x.id === id ? { ...x, resolved: true } : x)) }));
     },
-    setPaywall: async (paywall) => {
+    setPaywall: async (paywall) => store.setSetting('paywall', paywall),
+    setSetting: async (name, value) => {
       if (online && state.editorKey) {
         try {
-          await api.savePaywall(state.editorKey, paywall);
+          await api.saveSetting(state.editorKey, name, value);
         } catch {}
       }
-      patch({ paywall });
+      patch({ [name]: value } as Partial<Persisted>);
     },
+    completeOpening: (answer) =>
+      setState((s) => ({ ...s, opened: true, notes: answer.trim() ? { ...s.notes, opening: answer.trim() } : s.notes })),
+    startPlan: (reasonId, levelId, times) => patch({ plan: { reasonId, levelId, times, startedAt: Date.now(), sessions: [] } }),
+    setPlanTimes: (times) => setState((s) => (s.plan ? { ...s, plan: { ...s.plan, times } } : s)),
+    clearPlan: () => patch({ plan: null }),
+    recordSitting: () =>
+      setState((s) => ({
+        ...s,
+        sittings: s.sittings + 1,
+        plan: s.plan ? { ...s.plan, sessions: [...s.plan.sessions, Date.now()] } : s.plan,
+      })),
     startSubscription: async () => {
       if (!online) return null;
       const r = await api.createSubscription(state.deviceId);

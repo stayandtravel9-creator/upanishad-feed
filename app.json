@@ -10,13 +10,26 @@
       "expo-font",
       [
         "expo-splash-screen",
-        { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#0F1218" }
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#0F1218"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#F0A63A"
+        }
       ]
     ],
     "android": {
       "package": "me.rajeevshivah.upanishad",
       "versionCode": 1,
-      "permissions": ["VIBRATE"],
+      "permissions": [
+        "VIBRATE",
+        "POST_NOTIFICATIONS"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#0F1218",
         "foregroundImage": "./assets/android-icon-foreground.png",

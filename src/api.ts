@@ -1,5 +1,7 @@
 import { config } from './config';
-import { Flag, Overrides, Override, PaywallConfig } from './types';
+import { Bi, Flag, GateConfig, MedConfig, Overrides, Override, PaywallConfig, SettingKey } from './types';
+
+export type RemoteSettings = { paywall?: PaywallConfig; meditation?: MedConfig; gate?: GateConfig; opening?: Bi };
 
 // All server calls live here. With config.apiUrl empty, `online` is false
 // and the app never touches the network.
@@ -27,12 +29,12 @@ async function call<T>(path: string, init: RequestInit = {}, adminKey?: string):
 }
 
 export const api = {
-  bootstrap: () => call<{ overrides: Overrides; paywall: PaywallConfig | null }>('/api/bootstrap'),
+  bootstrap: () => call<{ overrides: Overrides; settings: RemoteSettings }>('/api/bootstrap'),
   verifyAdmin: (key: string) => call<{ ok: boolean }>('/api/admin/verify', { method: 'POST' }, key),
   saveItem: (key: string, id: string, fields: Override) =>
     call<{ ok: boolean }>('/api/items/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(fields) }, key),
-  savePaywall: (key: string, paywall: PaywallConfig) =>
-    call<{ ok: boolean }>('/api/config/paywall', { method: 'PUT', body: JSON.stringify(paywall) }, key),
+  saveSetting: (key: string, name: SettingKey, value: unknown) =>
+    call<{ ok: boolean }>('/api/config/' + name, { method: 'PUT', body: JSON.stringify({ value }) }, key),
   sendFlag: (flag: Flag, deviceId: string) =>
     call<{ ok: boolean }>('/api/flags', { method: 'POST', body: JSON.stringify({ ...flag, deviceId }) }),
   listFlags: (key: string) => call<{ flags: Flag[] }>('/api/flags', {}, key),

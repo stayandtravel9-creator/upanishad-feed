@@ -42,7 +42,7 @@ function createApp({ store, env, fetchImpl = fetch }) {
     res.json({ ok: true });
   });
 
-  app.use(express.json({ limit: '200kb' }));
+  app.use(express.json({ limit: '1mb' }));
 
   const admin = (req, res, next) => {
     if (!env.ADMIN_KEY || !safeEqual(env.ADMIN_KEY, req.get('x-admin-key') || '')) return res.status(401).json({ error: 'unauthorized' });
@@ -54,7 +54,7 @@ function createApp({ store, env, fetchImpl = fetch }) {
 
   // What the app loads on start: your corrections and the paywall settings.
   app.get('/api/bootstrap', wrap(async (_req, res) => {
-    res.json({ overrides: await store.getOverrides(), paywall: await store.getPaywall() });
+    res.json({ overrides: await store.getOverrides(), settings: await store.getSettings() });
   }));
 
   app.post('/api/admin/verify', admin, (_req, res) => res.json({ ok: true }));
@@ -66,13 +66,14 @@ function createApp({ store, env, fetchImpl = fetch }) {
     res.json({ ok: true });
   }));
 
-  app.put('/api/config/paywall', admin, wrap(async (req, res) => {
-    const b = req.body || {};
-    await store.setPaywall({
-      enabled: !!b.enabled,
-      freeCards: Math.max(1, Math.min(10000, Number(b.freeCards) || 1)),
-      priceLabel: str(b.priceLabel, 60),
-    });
+  // Settings you change from Editor: paywall, meditation plans and texts,
+  // the practice gate and the opening question.
+  const SETTINGS = ['paywall', 'meditation', 'gate', 'opening'];
+  app.put('/api/config/:name', admin, wrap(async (req, res) => {
+    if (!SETTINGS.includes(req.params.name)) return res.status(404).json({ error: 'unknown setting' });
+    const value = req.body && req.body.value;
+    if (!value || typeof value !== 'object') return res.status(400).json({ error: 'value required' });
+    await store.setSetting(req.params.name, value);
     res.json({ ok: true });
   }));
 

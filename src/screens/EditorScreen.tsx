@@ -11,7 +11,7 @@ const reasonLabel: Record<Flag['reason'], string> = { sloka: 'Sanskrit verse', h
 
 // Your own control room: paywall settings and readers' reports.
 // Verses and meanings are edited from the pencil button on each card.
-export function EditorScreen({ onBack }: { onBack: () => void }) {
+export function EditorScreen({ onBack, onMeditation }: { onBack: () => void; onMeditation: () => void }) {
   const { paywall, setPaywall, loadFlags, resolveFlag, lockEditor, feed, items } = useStore();
   const [flags, setFlags] = useState<Flag[]>([]);
   const [price, setPrice] = useState(paywall.priceLabel);
@@ -32,6 +32,14 @@ export function EditorScreen({ onBack }: { onBack: () => void }) {
           : 'No server connected. Changes here stay on this phone only.'}
       </Text>
       <Text style={[pg.rowSub, { marginTop: 8 }]}>To correct a verse or meaning, go back to the feed, open the card and tap the pencil.</Text>
+
+      <Text style={pg.section}>MEDITATION</Text>
+      <Pressable style={pg.row} onPress={onMeditation} accessibilityRole="button">
+        <View style={{ flex: 1 }}>
+          <Text style={pg.rowTitle}>Meditation and progress</Text>
+          <Text style={pg.rowSub}>Reasons, plans, daily instructions, the practice gate and the opening question.</Text>
+        </View>
+      </Pressable>
 
       <Text style={pg.section}>PAYWALL</Text>
       <View style={pg.row}>

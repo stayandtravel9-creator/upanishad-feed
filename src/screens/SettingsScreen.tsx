@@ -79,6 +79,8 @@ export function SettingsScreen({ onBack, onEditor }: { onBack: () => void; onEdi
         </View>
       </Pressable>
 
+      <Text style={{ fontFamily: 'Mukta_400Regular', fontSize: 13, letterSpacing: 1.2, color: c.muted, textAlign: 'center', marginTop: 36 }}>{t('kashi')}</Text>
+
       <Sheet visible={asking} title={t('enterKey')} onClose={() => setAsking(false)}>
         <TextInput
           style={ss.input}

@@ -6,7 +6,7 @@ import { c, f } from '../theme';
 import { Page, pg } from './Page';
 
 export function SavedScreen({ onBack }: { onBack: () => void }) {
-  const { items, saved, notes, lang, t } = useStore();
+  const { items, saved, notes, lang, opening, t } = useStore();
   const verses = items.filter((i) => i.type === 'verse' && saved.includes(i.id));
   const thoughts = items.filter((i) => i.type === 'question' && notes[i.id]);
 
@@ -25,7 +25,13 @@ export function SavedScreen({ onBack }: { onBack: () => void }) {
       )}
 
       <Text style={pg.section}>{t('myThoughts').toUpperCase()}</Text>
-      {thoughts.length === 0 && <Text style={pg.empty}>{t('noThoughts')}</Text>}
+      {thoughts.length === 0 && !notes.opening && <Text style={pg.empty}>{t('noThoughts')}</Text>}
+      {!!notes.opening && (
+        <View style={[pg.row, { flexDirection: 'column', alignItems: 'stretch', gap: 8 }]}>
+          <Text style={pg.rowSub}>{t('yourFirstQuestion')} · {lang === 'hi' ? opening.hi : opening.en}</Text>
+          <Text style={{ fontFamily: f.regular, fontSize: 16, lineHeight: 26, color: c.text }}>{notes.opening}</Text>
+        </View>
+      )}
       {thoughts.map((q) => (
         <View key={q.id} style={[pg.row, { flexDirection: 'column', alignItems: 'stretch', gap: 8 }]}>
           <Text style={pg.rowSub}>{lang === 'hi' ? q.hi : q.en}</Text>

@@ -23,3 +23,13 @@ export type FlagReason = 'sloka' | 'hi' | 'en' | 'other';
 export type Flag = { id: string; itemId: string; ref: string; reason: FlagReason; note: string; at: number; resolved?: boolean };
 
 export type PaywallConfig = { enabled: boolean; freeCards: number; priceLabel: string };
+
+// ---- Meditation, progress gate and opening question (all editable in Editor) ----
+export type Bi = { hi: string; en: string };
+export type MedReason = { id: string; hi: string; en: string; days: Bi[] }; // days = instruction for day 1, 2, ... (the last one repeats)
+export type MedLevel = { id: string; hi: string; en: string; minutes: number; timesPerDay: number; days: number };
+export type MedConfig = { intro: Bi; reasons: MedReason[]; levels: MedLevel[] };
+export type GateConfig = { enabled: boolean; initialCards: number; cardsPerSitting: number };
+export type MedPlan = { reasonId: string; levelId: string; times: string[]; startedAt: number; sessions: number[] };
+export type GateItem = { id: 'gate'; type: 'gate' };
+export type SettingKey = 'paywall' | 'meditation' | 'gate' | 'opening';

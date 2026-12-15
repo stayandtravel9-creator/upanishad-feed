@@ -11,24 +11,28 @@ import { FeedScreen } from './src/screens/FeedScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { SavedScreen } from './src/screens/SavedScreen';
 import { EditorScreen } from './src/screens/EditorScreen';
+import { MeditateScreen } from './src/screens/MeditateScreen';
+import { MedEditorScreen } from './src/screens/MedEditorScreen';
+import { OpeningScreen } from './src/screens/OpeningScreen';
 
-type Screen = 'feed' | 'settings' | 'saved' | 'editor';
+type Screen = 'feed' | 'settings' | 'saved' | 'editor' | 'meditate' | 'medEditor';
 
 function Root() {
-  const { ready } = useStore();
+  const { ready, opened } = useStore();
   const [screen, setScreen] = useState<Screen>('feed');
 
-  // Android back button: editor -> settings -> feed -> leave the app.
+  // Android back button: one level up each time, then leave the app.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'feed') return false;
-      setScreen(screen === 'editor' ? 'settings' : 'feed');
+      setScreen(screen === 'medEditor' ? 'editor' : screen === 'editor' ? 'settings' : 'feed');
       return true;
     });
     return () => sub.remove();
   }, [screen]);
 
   if (!ready) return <View style={{ flex: 1, backgroundColor: c.ground }} />;
+  if (!opened) return <OpeningScreen />;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.ground }}>
@@ -36,7 +40,9 @@ function Root() {
       <FeedScreen onOpen={setScreen} visible={screen === 'feed'} />
       {screen === 'settings' && <SettingsScreen onBack={() => setScreen('feed')} onEditor={() => setScreen('editor')} />}
       {screen === 'saved' && <SavedScreen onBack={() => setScreen('feed')} />}
-      {screen === 'editor' && <EditorScreen onBack={() => setScreen('settings')} />}
+      {screen === 'editor' && <EditorScreen onBack={() => setScreen('settings')} onMeditation={() => setScreen('medEditor')} />}
+      {screen === 'medEditor' && <MedEditorScreen onBack={() => setScreen('editor')} />}
+      {screen === 'meditate' && <MeditateScreen onBack={() => setScreen('feed')} />}
     </View>
   );
 }

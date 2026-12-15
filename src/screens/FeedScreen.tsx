@@ -3,16 +3,17 @@ import { FlatList, NativeScrollEvent, NativeSyntheticEvent, Pressable, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
 import { c } from '../theme';
-import { FeedItem, PaywallItem } from '../types';
+import { FeedItem, GateItem, PaywallItem } from '../types';
 import { VerseCard } from '../components/VerseCard';
 import { QuestionCard } from '../components/QuestionCard';
 import { PracticeCard } from '../components/PracticeCard';
 import { PaywallCard } from '../components/PaywallCard';
+import { GateCard } from '../components/GateCard';
 import { FlagSheet } from '../components/FlagSheet';
 import { EditSheet } from '../components/EditSheet';
-import { BookmarkIcon, GearIcon } from '../components/Icons';
+import { BookmarkIcon, GearIcon, SitIcon } from '../components/Icons';
 
-export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'saved') => void; visible: boolean }) {
+export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'saved' | 'meditate') => void; visible: boolean }) {
   const { feed, t } = useStore();
   const insets = useSafeAreaInsets();
   const [height, setHeight] = useState(0);
@@ -29,7 +30,7 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
     [height],
   );
 
-  const render = ({ item, index }: { item: FeedItem | PaywallItem; index: number }) => (
+  const render = ({ item, index }: { item: FeedItem | PaywallItem | GateItem; index: number }) => (
     <View style={{ height }}>
       {item.type === 'verse' && <VerseCard verse={item} top={top} bottom={bottom} onFlag={setFlagging} onEdit={setEditing} />}
       {item.type === 'question' && <QuestionCard item={item} top={top} bottom={bottom} onEdit={setEditing} />}
@@ -37,6 +38,7 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
         <PracticeCard item={item} active={visible && index === active} top={top} bottom={bottom} onEdit={setEditing} />
       )}
       {item.type === 'paywall' && <PaywallCard top={top} bottom={bottom} />}
+      {item.type === 'gate' && <GateCard top={top} bottom={bottom} onMeditate={() => onOpen('meditate')} />}
     </View>
   );
 
@@ -61,6 +63,9 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
         />
       )}
       <View style={[st.bar, { top: insets.top + 8 }]} pointerEvents="box-none">
+        <Pressable style={st.icon} onPress={() => onOpen('meditate')} accessibilityRole="button" accessibilityLabel={t('meditate')}>
+          <SitIcon color={onSaffron ? c.ink : c.accent} />
+        </Pressable>
         <Pressable style={st.icon} onPress={() => onOpen('saved')} accessibilityRole="button" accessibilityLabel={t('savedTitle')}>
           <BookmarkIcon size={22} color={onSaffron ? c.ink : c.text} />
         </Pressable>

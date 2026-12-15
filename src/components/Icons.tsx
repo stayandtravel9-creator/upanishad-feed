@@ -30,3 +30,9 @@ export const GearIcon = ({ size = 22, color = c.text }: P) => (
 export const CheckIcon = ({ size = 20, color = c.accent }: P) => (
   <Svg {...base(size)}><Path d="M5 12l5 5 9-10" {...stroke(color)} /></Svg>
 );
+export const SitIcon = ({ size = 22, color = c.text }: P) => (
+  <Svg {...base(size)}>
+    <Circle cx="12" cy="12" r="9" {...stroke(color)} />
+    <Circle cx="12" cy="12" r="3.5" {...stroke(color)} />
+  </Svg>
+);
