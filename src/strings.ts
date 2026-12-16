@@ -3,7 +3,8 @@ import { Lang } from './types';
 const s = {
   upanishad: { hi: 'कठ उपनिषद्', en: 'Katha Upanishad' },
   yama: { hi: 'यम कहते हैं', en: 'Yama speaks' },
-  nachiketa: { hi: 'नचिकेता पूछते हैं', en: 'Nachiketa asks' },
+  nachiketa: { hi: 'नचिकेता कहते हैं', en: 'Nachiketa speaks' },
+  narrator: { hi: 'कथा', en: 'The story' },
   tapMeaning: { hi: 'अर्थ के लिए टैप करें', en: 'Tap for meaning' },
   save: { hi: 'सहेजें', en: 'Save' },
   saved: { hi: 'सहेजा गया', en: 'Saved' },

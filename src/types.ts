@@ -6,7 +6,7 @@ export type Verse = {
   type: 'verse';
   ref: string; // "1.3.3" = adhyaya.valli.verse
   index: number; // position among all 119 verses
-  speaker: 'yama' | 'nachiketa';
+  speaker: 'yama' | 'nachiketa' | 'narrator';
   sloka: string[]; // one entry per line
   hi: string;
   en: string;

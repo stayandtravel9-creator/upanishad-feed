@@ -28,7 +28,7 @@ Everything in the last three is edited in the app: Settings > Editor mode > Medi
 | Colours and fonts | `src/theme.ts` |
 | Server (edits, reports, Razorpay) | `server/` |
 
-The feed currently has 12 of the 119 verses. Add the rest in `src/data/katha.ts`.
+The feed currently has 40 of the 119 verses: all 29 of the first section (1.1) in order, then 11 selected verses from the later sections. Add the rest in `src/data/katha.ts`.
 
 ## Getting an APK
 

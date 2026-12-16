@@ -2,7 +2,7 @@
   "expo": {
     "name": "Upanishad",
     "slug": "upanishad-feed",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "backgroundColor": "#0F1218",
@@ -25,7 +25,7 @@
     ],
     "android": {
       "package": "me.rajeevshivah.upanishad",
-      "versionCode": 1,
+      "versionCode": 2,
       "permissions": [
         "VIBRATE",
         "POST_NOTIFICATIONS"
