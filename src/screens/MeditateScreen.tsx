@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +7,7 @@ import { useStore } from '../store';
 import { num } from '../strings';
 import { c, f } from '../theme';
 import { MedLevel } from '../types';
-import { cancelAlarm, scheduleEndAlarm, setDailyReminders } from '../notify';
+import { cancelAlarm, prepareRing, remindersSupported, scheduleEndAlarm, setDailyReminders, startRing, stopRing } from '../notify';
 import { Btn } from '../components/Sheet';
 import { Page, pg } from './Page';
 
@@ -69,7 +69,7 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
       if (remaining === 0) {
         clearInterval(tick);
         setRinging(true);
-        Vibration.vibrate([0, 800, 500], true);
+        startRing();
       }
     }, 500);
     return () => {
@@ -81,7 +81,7 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
   // Leaving the screen stops any ringing.
   useEffect(
     () => () => {
-      Vibration.cancel();
+      stopRing();
       cancelAlarm(alarmId.current);
     },
     [],
@@ -91,6 +91,7 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
 
   const begin = async (l: MedLevel) => {
     const seconds = l.minutes * 60;
+    prepareRing();
     setLeft(seconds);
     setRinging(false);
     setEndAt(Date.now() + seconds * 1000);
@@ -102,7 +103,7 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
     setEndAt(null);
   };
   const stopAlarm = () => {
-    Vibration.cancel();
+    stopRing();
     setRinging(false);
     setEndAt(null);
     recordSitting();
@@ -261,7 +262,7 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
             {num(lang, chosenLevel.minutes)} {t('minutes')}, {chosenLevel.timesPerDay === 1 ? t('onceDay') : `${num(lang, chosenLevel.timesPerDay)} ${t('timesDay')}`}, {num(lang, chosenLevel.days)} {t('forDays')}
           </Text>
           <Text style={pg.section}>{t('sitTimes').toUpperCase()}</Text>
-          <Text style={[pg.rowSub, { marginBottom: 8 }]}>{t('sitTimesHint')}</Text>
+          <Text style={[pg.rowSub, { marginBottom: 8 }]}>{remindersSupported ? t('sitTimesHint') : t('sitTimesWeb')}</Text>
           {times.map((v, i) => (
             <TimeRow key={i} value={v} lang={lang} onChange={(nv) => setTimes((list) => list.map((x, j) => (j === i ? nv : x)))} />
           ))}

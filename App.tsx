@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, View } from 'react-native';
+import { BackHandler, Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -52,6 +52,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
+      {/* On a wide browser window the app stays a phone-width column. */}
+      <View style={{ flex: 1, backgroundColor: '#07090C', alignItems: 'center' }}>
+        <View style={{ flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? 480 : undefined, overflow: 'hidden' }}>
       {loaded ? (
         <StoreProvider>
           <Root />
@@ -59,6 +62,8 @@ export default function App() {
       ) : (
         <View style={{ flex: 1, backgroundColor: c.ground }} />
       )}
+        </View>
+      </View>
     </SafeAreaProvider>
   );
 }

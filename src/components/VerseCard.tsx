@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useStore } from '../store';
 import { config } from '../config';
@@ -8,9 +8,11 @@ import { c, f } from '../theme';
 import { FeedItem, Verse } from '../types';
 import { BookmarkIcon, FlagIcon, PencilIcon, ShareIcon } from './Icons';
 
-type Props = { verse: Verse; top: number; bottom: number; onFlag: (i: FeedItem) => void; onEdit: (i: FeedItem) => void };
+type Props = { verse: Verse; top: number; bottom: number; onFlag: (i: FeedItem) => void; onEdit: (i: FeedItem) => void; onWords: (v: Verse) => void };
 
-export function VerseCard({ verse, top, bottom, onFlag, onEdit }: Props) {
+const web = Platform.OS === 'web';
+
+export function VerseCard({ verse, top, bottom, onFlag, onEdit, onWords }: Props) {
   const { lang, mode, setLang, saved, toggleSaved, editor, t } = useStore();
   const [open, setOpen] = useState(false);
   const isSaved = saved.includes(verse.id);
@@ -18,8 +20,20 @@ export function VerseCard({ verse, top, bottom, onFlag, onEdit }: Props) {
   const refLabel = `${t('upanishad')} · ${num(lang, verse.ref)}`;
   const progress = Math.min(1, verse.index / config.totalVerses);
 
-  const share = () => {
-    Share.share({ message: `${verse.sloka.join('\n')}\n\n${meaning}\n\n${refLabel}` }).catch(() => {});
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const message = `${verse.sloka.join('\n')}\n\n${meaning}\n\n${refLabel}`;
+    try {
+      // Browsers without a share menu (most desktops) copy the text instead.
+      const nav: any = web ? (globalThis as any).navigator : null;
+      if (web && !nav?.share) {
+        await nav?.clipboard?.writeText(message);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+        return;
+      }
+      await Share.share({ message });
+    } catch {}
   };
 
   return (
@@ -52,7 +66,15 @@ export function VerseCard({ verse, top, bottom, onFlag, onEdit }: Props) {
           <Text style={st.speaker}>{t(verse.speaker).toUpperCase()}</Text>
           <View style={{ alignSelf: 'stretch', marginTop: 24 }}>
             {verse.sloka.map((line, i) => (
-              <Text key={i} style={st.slokaBig} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{line}</Text>
+              <Text
+                key={i}
+                style={[st.slokaBig, web && st.slokaBigWeb]}
+                numberOfLines={web ? undefined : 1}
+                adjustsFontSizeToFit={!web}
+                minimumFontScale={0.55}
+              >
+                {line}
+              </Text>
             ))}
           </View>
         </View>
@@ -75,7 +97,14 @@ export function VerseCard({ verse, top, bottom, onFlag, onEdit }: Props) {
               ))}
             </View>
           )}
-          <Text style={[st.meaning, lang === 'en' && { fontSize: 21, lineHeight: 32 }]}>{meaning}</Text>
+          <Text style={[st.meaning, lang === 'en' && { fontSize: 20, lineHeight: 30 }]} numberOfLines={9} adjustsFontSizeToFit minimumFontScale={0.75}>
+            {meaning}
+          </Text>
+          {!!verse.words && (
+            <Pressable style={st.wordsBtn} onPress={() => onWords(verse)} accessibilityRole="button">
+              <Text style={st.wordsText}>{t('wordByWord')}</Text>
+            </Pressable>
+          )}
         </View>
       )}
 
@@ -100,7 +129,7 @@ export function VerseCard({ verse, top, bottom, onFlag, onEdit }: Props) {
             </Pressable>
             <Pressable style={st.solidBtn} onPress={share} accessibilityRole="button">
               <ShareIcon />
-              <Text style={st.solidText}>{t('share')}</Text>
+              <Text style={st.solidText}>{copied ? t('copied') : t('share')}</Text>
             </Pressable>
           </View>
         </View>
@@ -119,15 +148,18 @@ const st = StyleSheet.create({
   center: { alignItems: 'center' },
   speaker: { fontFamily: f.medium, fontSize: 14, letterSpacing: 1.1, color: c.accent },
   slokaBig: { fontFamily: f.sanskrit, fontSize: 27, lineHeight: 50, color: c.text, textAlign: 'center' },
-  openBody: { flex: 1, paddingTop: 26 },
+  openBody: { flex: 1, paddingTop: 22, paddingBottom: 10 },
   speakerSmall: { fontFamily: f.medium, fontSize: 13, letterSpacing: 1, color: c.accent },
-  slokaSmall: { fontFamily: f.sanskrit, fontSize: 18, lineHeight: 33, color: c.soft, marginTop: 12 },
-  toggle: { flexDirection: 'row', alignSelf: 'flex-start', padding: 3, borderRadius: 24, backgroundColor: c.panel, marginTop: 20 },
+  slokaBigWeb: { fontSize: 22, lineHeight: 40 },
+  slokaSmall: { fontFamily: f.sanskrit, fontSize: 17, lineHeight: 30, color: c.soft, marginTop: 10 },
+  wordsBtn: { alignSelf: 'flex-start', height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: c.accent, justifyContent: 'center', marginTop: 16 },
+  wordsText: { fontFamily: f.medium, fontSize: 15, color: c.accent },
+  toggle: { flexDirection: 'row', alignSelf: 'flex-start', padding: 3, borderRadius: 24, backgroundColor: c.panel, marginTop: 16 },
   pill: { height: 44, paddingHorizontal: 20, borderRadius: 22, justifyContent: 'center' },
   pillOn: { backgroundColor: c.text },
   pillText: { fontFamily: f.medium, fontSize: 15, color: c.soft },
   pillTextOn: { color: c.ink },
-  meaning: { fontFamily: f.regular, fontSize: 22, lineHeight: 35, color: c.text, marginTop: 22 },
+  meaning: { fontFamily: f.regular, fontSize: 21, lineHeight: 33, color: c.text, marginTop: 18 },
   hint: { fontFamily: f.regular, fontSize: 15, color: c.muted, textAlign: 'center' },
   actions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },

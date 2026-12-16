@@ -45,7 +45,7 @@ const st = StyleSheet.create({
   scrim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)' },
   sheet: { backgroundColor: c.panel, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 24, paddingBottom: 32, maxHeight: '88%' },
   title: { fontFamily: f.semi, fontSize: 20, color: c.text, marginBottom: 14 },
-  btn: { flex: 1, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
+  btn: { flexGrow: 1, flexBasis: 0, minHeight: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
   solid: { backgroundColor: c.accent },
   ghost: { borderWidth: 1, borderColor: c.border },
   btnText: { fontFamily: f.semi, fontSize: 16 },

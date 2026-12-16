@@ -10,13 +10,20 @@ export type Verse = {
   sloka: string[]; // one entry per line
   hi: string;
   en: string;
+  words?: WordLayer; // word-by-word layer, when this verse has one
 };
+
+// One separated word: s = Sanskrit, g = grammar code (see grammar.ts).
+export type Word = { s: string; hi: string; en: string; g: string };
+// anvaya = the verse rearranged into plain sentence order.
+export type WordLayer = { words: Word[]; anvaya: string; note: { hi: string; en: string } };
+
 export type Question = { id: string; type: 'question'; after: string; hi: string; en: string };
 export type Practice = { id: string; type: 'practice'; seconds: number; hi: string; en: string };
 export type FeedItem = Verse | Question | Practice;
 export type PaywallItem = { id: 'paywall'; type: 'paywall' };
 
-export type Override = { sloka?: string; hi?: string; en?: string };
+export type Override = { sloka?: string; hi?: string; en?: string; words?: string }; // words = a WordLayer as JSON
 export type Overrides = Record<string, Override>;
 
 export type FlagReason = 'sloka' | 'hi' | 'en' | 'other';

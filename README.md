@@ -1,6 +1,6 @@
 # Upanishad feed
 
-A scroll feed for the Katha Upanishad: one Sanskrit verse per card, tap to see the meaning in Hindi or English, with question and practice pauses in between. Built with React Native (Expo).
+A scroll feed for the Katha Upanishad: one Sanskrit verse per card, tap to see the meaning in Hindi or English, with question and practice pauses in between. One codebase (React Native with Expo) gives both the Android app and the web app.
 
 ## What is in the app
 
@@ -10,6 +10,7 @@ A scroll feed for the Katha Upanishad: one Sanskrit verse per card, tap to see t
 - **Save and share** a verse. **Report** a mistake from any verse card.
 - **Editor mode** (Settings): correct any verse or meaning from the pencil on its card, change the paywall, read reports.
 - **Paywall**: off by default. When on, readers see a set number of free cards, then a subscribe card.
+- **Word by word** (verses 1.1.1 to 1.1.29 so far): tap any word for its meaning and grammar, see the verse in plain sentence order, and read a short note on how it is built.
 - **Opening question**: asked once on first launch, before anything is shown. The answer stays on the phone.
 - **Meditate**: the reader picks a reason and experience level, gets a plan, chooses daily times, reads the day's instruction and sits with a timer and an end alarm.
 - **Verses open with practice**: on by default. A few cards are open at the start; each completed sitting opens more. Paying does not skip it.
@@ -20,21 +21,40 @@ Everything in the last three is edited in the app: Settings > Editor mode > Medi
 
 | What | File |
 |---|---|
-| Verses, meanings, pause cards | `src/data/katha.ts` |
+| Sanskrit text of all 119 verses (generated, do not edit by hand) | `src/data/kathaText.ts` |
+| Hindi and English meanings, and who is speaking | `src/data/kathaMeanings.ts` |
+| Word-by-word layer | `src/data/kathaWords.ts` |
+| Pause cards and where they sit | `src/data/kathaPauses.ts` |
+| Grammar codes and their labels | `src/grammar.ts` |
 | Meditation plans, daily instructions, opening question (starting values) | `src/data/meditation.ts` |
-| Reminders and the end alarm | `src/notify.ts` |
+| Reminders and the end alarm (phone / browser) | `src/notify.ts`, `src/notify.web.ts` |
 | Server address, editor PIN, paywall defaults | `src/config.ts` |
 | Every label in Hindi and English | `src/strings.ts` |
 | Colours and fonts | `src/theme.ts` |
+| Install-to-home-screen files for the web app | `pwa/`, `scripts/make-pwa.mjs` |
 | Server (edits, reports, Razorpay) | `server/` |
 
-The feed currently has 40 of the 119 verses: all 29 of the first section (1.1) in order, then 11 selected verses from the later sections. Add the rest in `src/data/katha.ts`.
+## Where the Sanskrit comes from
+
+The Sanskrit is not typed by hand. `scripts/build_katha.py` reads the GRETIL e-text of the Katha Upanishad (`sa_kathopaniSad.xml` in https://github.com/ambuda-org/gretil, folder `1_sanskr/tei`), converts it from Roman letters to Devanagari by rule, and writes `src/data/kathaText.ts`. Five plain typing slips in the source are corrected in `scripts/katha_source.py` (`CORRECTIONS`), so each fix is on record.
+
+To regenerate: `pip install indic_transliteration`, then `python3 scripts/build_katha.py /path/to/sa_kathopaniSad.xml`.
+
+That e-text is distributed under CC BY-NC-SA 4.0 (non-commercial). The verses themselves are ancient, but before charging for the app, either confirm the text against an edition you own (for example Gita Press) or get advice on that licence. The source file is not kept in this repo.
 
 ## Getting an APK
 
 Every push to `main` builds an APK on GitHub. Download it from **Releases > Latest build** (`Upanishad.apk`). This APK is signed with a test key. It installs fine on your phone but cannot go on the Play Store; that needs your own signing key.
 
 To run it on your laptop instead: `npm install`, then `npx expo start`.
+
+## The web app
+
+`npm run build:web` writes the site to `dist/`. It can be added to a phone's home screen and works offline after the first visit.
+
+To put it online with Vercel: New Project > import this repo > Deploy. `vercel.json` already sets the build command and output folder.
+
+Two things differ from the Android app: daily reminders are not available in a browser, and the end-of-sitting tone plays only while the page is open.
 
 ## Without a server (how it ships now)
 
@@ -72,4 +92,4 @@ The timer keeps the screen awake and vibrates until Stop is tapped. A phone noti
 
 ## Content note
 
-The Hindi and English meanings and the meditation instructions were drafted for this app and should be reviewed before public release. The Sanskrit lines are split at the pada breaks, with sandhi opened at the break where needed.
+The Hindi and English meanings, the word-by-word layer (especially the grammar tags) and the meditation instructions were drafted for this app and should be reviewed by someone who knows Sanskrit before public release. The Sanskrit lines are split at the pada breaks, with sandhi opened at the break where needed.

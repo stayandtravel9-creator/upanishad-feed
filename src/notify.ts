@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Platform, Vibration } from 'react-native';
 import * as Notifications from 'expo-notifications';
 
 // Daily reminders and the end-of-sitting alarm. Every call is wrapped so a
@@ -62,4 +62,16 @@ export async function cancelAlarm(id: string | null): Promise<void> {
   try {
     await Notifications.cancelScheduledNotificationAsync(id);
   } catch {}
+}
+
+export const remindersSupported = true;
+
+// The in-app ring at the end of a sitting: the phone vibrates until stopped.
+// (The sound comes from the scheduled notification above.)
+export function prepareRing(): void {}
+export function startRing(): void {
+  Vibration.vibrate([0, 800, 500], true);
+}
+export function stopRing(): void {
+  Vibration.cancel();
 }

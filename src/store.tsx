@@ -92,6 +92,12 @@ function applyOverrides(list: FeedItem[], overrides: Overrides): FeedItem[] {
     if (next.type === 'verse' && typeof o.sloka === 'string' && o.sloka.trim()) {
       next.sloka = o.sloka.split('\n').map((l) => l.trim()).filter(Boolean);
     }
+    if (next.type === 'verse' && typeof o.words === 'string' && o.words) {
+      try {
+        const layer = JSON.parse(o.words);
+        if (layer && Array.isArray(layer.words)) next.words = layer;
+      } catch {}
+    }
     return next;
   });
 }

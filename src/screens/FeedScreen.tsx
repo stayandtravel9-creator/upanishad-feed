@@ -3,7 +3,7 @@ import { FlatList, NativeScrollEvent, NativeSyntheticEvent, Pressable, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
 import { c } from '../theme';
-import { FeedItem, GateItem, PaywallItem } from '../types';
+import { FeedItem, GateItem, PaywallItem, Verse } from '../types';
 import { VerseCard } from '../components/VerseCard';
 import { QuestionCard } from '../components/QuestionCard';
 import { PracticeCard } from '../components/PracticeCard';
@@ -11,28 +11,34 @@ import { PaywallCard } from '../components/PaywallCard';
 import { GateCard } from '../components/GateCard';
 import { FlagSheet } from '../components/FlagSheet';
 import { EditSheet } from '../components/EditSheet';
+import { WordsSheet } from '../components/WordsSheet';
 import { BookmarkIcon, GearIcon, SitIcon } from '../components/Icons';
 
 export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'saved' | 'meditate') => void; visible: boolean }) {
-  const { feed, t } = useStore();
+  const { feed, items, t } = useStore();
   const insets = useSafeAreaInsets();
   const [height, setHeight] = useState(0);
   const [active, setActive] = useState(0);
   const [flagging, setFlagging] = useState<FeedItem | null>(null);
   const [editing, setEditing] = useState<FeedItem | null>(null);
+  const [wordsId, setWordsId] = useState<string | null>(null);
+  // Looked up fresh each time, so an edit made inside the sheet shows at once.
+  const wordsVerse = (items.find((i) => i.id === wordsId && i.type === 'verse') as Verse | undefined) || null;
   const top = insets.top + 68;
   const bottom = insets.bottom + 28;
 
-  const onEnd = useCallback(
+  const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      if (height > 0) setActive(Math.round(e.nativeEvent.contentOffset.y / height));
+      if (height <= 0) return;
+      const next = Math.round(e.nativeEvent.contentOffset.y / height);
+      setActive((cur) => (cur === next ? cur : next));
     },
     [height],
   );
 
   const render = ({ item, index }: { item: FeedItem | PaywallItem | GateItem; index: number }) => (
     <View style={{ height }}>
-      {item.type === 'verse' && <VerseCard verse={item} top={top} bottom={bottom} onFlag={setFlagging} onEdit={setEditing} />}
+      {item.type === 'verse' && <VerseCard verse={item} top={top} bottom={bottom} onFlag={setFlagging} onEdit={setEditing} onWords={(v) => setWordsId(v.id)} />}
       {item.type === 'question' && <QuestionCard item={item} top={top} bottom={bottom} onEdit={setEditing} />}
       {item.type === 'practice' && (
         <PracticeCard item={item} active={visible && index === active} top={top} bottom={bottom} onEdit={setEditing} />
@@ -56,7 +62,8 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
           pagingEnabled
           showsVerticalScrollIndicator={false}
           getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
-          onMomentumScrollEnd={onEnd}
+          onScroll={onScroll}
+          scrollEventThrottle={100}
           windowSize={3}
           initialNumToRender={2}
           keyboardShouldPersistTaps="handled"
@@ -75,6 +82,7 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
       </View>
       <FlagSheet item={flagging} onClose={() => setFlagging(null)} />
       <EditSheet item={editing} onClose={() => setEditing(null)} />
+      <WordsSheet verse={wordsVerse} onClose={() => setWordsId(null)} />
     </View>
   );
 }

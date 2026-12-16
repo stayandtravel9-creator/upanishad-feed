@@ -62,6 +62,7 @@ function createApp({ store, env, fetchImpl = fetch }) {
   app.put('/api/items/:id', admin, wrap(async (req, res) => {
     const fields = {};
     for (const k of ['sloka', 'hi', 'en']) if (typeof req.body[k] === 'string') fields[k] = str(req.body[k], 4000);
+    if (typeof req.body.words === 'string') fields.words = str(req.body.words, 40000); // word layer, as JSON
     await store.setOverride(str(req.params.id, 80), fields);
     res.json({ ok: true });
   }));

@@ -47,3 +47,6 @@ ios/
 # Secrets
 .env
 server/.env
+
+# Web build output
+dist/
