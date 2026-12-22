@@ -3,8 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { config } from './config';
 import { api, online } from './api';
 import { bookOf, books } from './data/books';
-import { Bi, BookId, FeedItem, Flag, FlagReason, GateConfig, GateItem, Lang, LangMode, MedConfig, MedPlan, Override, Overrides, PaywallConfig, PaywallItem, SettingKey } from './types';
+import { Bi, BookId, FeedItem, Flag, FlagReason, GateConfig, GateItem, Lang, LangMode, MedConfig, MedPlan, Override, Overrides, PaywallConfig, PaywallItem, SettingKey, WelcomeConfig } from './types';
 import { defaultGate, defaultMeditation, defaultOpening } from './data/meditation';
+import { defaultWelcome } from './data/welcome';
 import { StringKey, tr } from './strings';
 
 type Persisted = {
@@ -27,6 +28,9 @@ type Persisted = {
   translit: boolean | null; // English-letter line under the verse; null = follow the language
   book: BookId; // the text being read
   scenes: boolean; // story scenes under the verses
+  sound: boolean; // background drone
+  welcome: WelcomeConfig; // the first-time questions
+  intent: string | null; // the answer the reader chose there
 };
 
 const KEY = 'upanishad.state.v1';
@@ -52,6 +56,9 @@ const initial: Persisted = {
   translit: null,
   book: 'katha',
   scenes: true,
+  sound: true,
+  welcome: defaultWelcome,
+  intent: null,
 };
 
 type Store = Persisted & {
@@ -61,6 +68,9 @@ type Store = Persisted & {
   allItems: FeedItem[]; // the same for every text (Saved uses this)
   setBook: (b: BookId) => void;
   setScenes: (on: boolean) => void;
+  setSound: (on: boolean) => void;
+  completeWelcome: (intent: string | null, book: BookId) => void;
+  askAgain: () => void;
   feed: (FeedItem | PaywallItem | GateItem)[]; // what this reader sees
   editor: boolean;
   showTranslit: boolean;
@@ -147,6 +157,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             meditation: boot.settings?.meditation || s.meditation,
             gate: boot.settings?.gate || s.gate,
             opening: boot.settings?.opening || s.opening,
+            welcome: boot.settings?.welcome || s.welcome,
             subscriber: !!ent.active,
           }));
         } catch {}
@@ -189,6 +200,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     feed,
     setBook: (book) => patch({ book }),
     setScenes: (scenes) => patch({ scenes }),
+    setSound: (sound) => patch({ sound }),
+    completeWelcome: (intent, book) => patch({ opened: true, intent, book }),
+    askAgain: () => patch({ opened: false }),
     editor,
     t: (key) => tr(state.lang, key),
     showTranslit: state.translit === null ? state.lang === 'en' : state.translit,

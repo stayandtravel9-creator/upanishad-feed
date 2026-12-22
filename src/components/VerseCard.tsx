@@ -10,16 +10,21 @@ import { bookOf } from '../data/books';
 import { Stage, STAGE_H, STAGE_W } from '../scenes/Stage';
 import { sceneOf } from '../scenes';
 
-type Props = { verse: Verse; width: number; active: boolean; top: number; bottom: number; onFlag: (i: FeedItem) => void; onEdit: (i: FeedItem) => void; onWords: (v: Verse) => void };
+type Props = { verse: Verse; width: number; height: number; active: boolean; top: number; bottom: number; onFlag: (i: FeedItem) => void; onEdit: (i: FeedItem) => void; onWords: (v: Verse) => void };
 
 const web = Platform.OS === 'web';
 
-export function VerseCard({ verse, width, active, top, bottom, onFlag, onEdit, onWords }: Props) {
+export function VerseCard({ verse, width, height, active, top, bottom, onFlag, onEdit, onWords }: Props) {
   const { lang, mode, setLang, saved, toggleSaved, editor, showTranslit, scenes, t } = useStore();
   const book = bookOf(verse.book);
   const scene = scenes && width > 0 ? sceneOf(verse) : undefined;
   const longest = Math.max(...verse.sloka.map((l) => l.length));
-  const webSize = Math.max(15, Math.min(22, Math.floor((width - 56) / (longest * 0.39))));
+  const webSize = Math.max(13, Math.min(22, Math.floor((width - 56) / (longest * 0.42))));
+  // If a long verse would run into the picture, the picture steps back so the words stay clear.
+  const lineH = web ? Math.round(webSize * 1.8) : 48;
+  const textBottom = top + 150 + verse.sloka.length * lineH + (showTranslit ? 18 + verse.translit.length * 26 : 0);
+  const sceneTop = height - (250 * width) / STAGE_W;
+  const crowded = textBottom > sceneTop;
   const stageH = scene ? Math.round((STAGE_H * width) / STAGE_W) : 0;
   const [open, setOpen] = useState(false);
   const isSaved = saved.includes(verse.id);
@@ -49,7 +54,7 @@ export function VerseCard({ verse, width, active, top, bottom, onFlag, onEdit, o
       onPress={() => setOpen((v) => !v)}
       accessibilityLabel={open ? undefined : t('tapMeaning')}
     >
-      {scene ? <Stage scene={scene} active={active} dim={open ? 0.3 : verse.sloka.length > 2 ? 0.6 : 1} width={width} /> : !open && <LivingRings active={active} />}
+      {scene ? <Stage scene={scene} active={active} dim={open ? 0.3 : crowded ? 0.28 : 1} width={width} /> : !open && <LivingRings active={active} />}
 
       <View>
         <View style={st.headRow}>

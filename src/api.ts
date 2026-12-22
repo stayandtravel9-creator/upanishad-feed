@@ -1,7 +1,7 @@
 import { config } from './config';
-import { Bi, Flag, GateConfig, MedConfig, Overrides, Override, PaywallConfig, SettingKey } from './types';
+import { Bi, Flag, GateConfig, MedConfig, Overrides, Override, PaywallConfig, SettingKey, WelcomeConfig } from './types';
 
-export type RemoteSettings = { paywall?: PaywallConfig; meditation?: MedConfig; gate?: GateConfig; opening?: Bi };
+export type RemoteSettings = { paywall?: PaywallConfig; meditation?: MedConfig; gate?: GateConfig; opening?: Bi; welcome?: WelcomeConfig };
 
 // All server calls live here. With config.apiUrl empty, `online` is false
 // and the app never touches the network.

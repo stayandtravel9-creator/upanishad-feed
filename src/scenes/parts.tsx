@@ -23,8 +23,8 @@ export type Pose = {
   head?: number; // head drops, degrees
   front?: [number, number]; // front arm: upper, fore
   back?: [number, number]; // back arm
-  mark?: 'krishna' | 'king' | 'warrior' | 'plain' | 'boy';
-  hold?: 'bow' | 'bow-low' | 'bow-drawn' | 'conch' | 'none';
+  mark?: 'krishna' | 'king' | 'warrior' | 'plain' | 'boy' | 'yama' | 'sage';
+  hold?: 'bow' | 'bow-low' | 'bow-drawn' | 'conch' | 'staff' | 'pot' | 'none';
 };
 
 // One human figure. `fill` is the paper tone; accent lines pick out the character's mark.
@@ -48,6 +48,19 @@ export function Figure({ pose, fill, t, x = 0, y = 0, s = 1, flip = false }: { p
           <Circle cx={50} cy={21} r={9.5} fill={fill} />
           {mark === 'warrior' && <Circle cx={46} cy={10.5} r={4.2} fill={fill} />}
           {mark === 'boy' && <Path d="M48 12 Q44 4 50 2 Q52 8 51 12 Z" fill={fill} />}
+          {mark === 'sage' && (
+            <>
+              <Circle cx={50} cy={9.5} r={4.6} fill={fill} />
+              <Path d="M52 26 L60 27 L56 40 Z" fill={fill} />
+            </>
+          )}
+          {mark === 'yama' && (
+            <>
+              <Path d="M41 14 L43 6 L57 6 L59 14 Z" fill={t.accent} opacity={0.9} />
+              <Path d="M43 7 Q32 4 33 -8 Q38 0 46 2 Z" fill={t.accent} opacity={0.9} />
+              <Path d="M57 7 Q68 4 67 -8 Q62 0 54 2 Z" fill={t.accent} opacity={0.9} />
+            </>
+          )}
           {mark === 'king' && <Path d="M40 14 L42 3 L46 10 L50 1 L54 10 L58 3 L60 14 Z" fill={t.accent} opacity={0.85} />}
           {mark === 'krishna' && (
             <>
@@ -73,6 +86,8 @@ export function Figure({ pose, fill, t, x = 0, y = 0, s = 1, flip = false }: { p
             <Line x1={back.hand[0]} y1={back.hand[1]} x2={hx + 16} y2={hy} stroke={t.accent} strokeWidth={1.2} />
           </>
         )}
+        {pose.hold === 'staff' && <Line x1={hx} y1={hy - 58} x2={hx} y2={hy + 62} stroke={t.accent} strokeWidth={2.2} strokeLinecap="round" />}
+        {pose.hold === 'pot' && <Path d={`M${hx - 6} ${hy - 2} Q${hx - 9} ${hy + 12} ${hx} ${hy + 12} Q${hx + 9} ${hy + 12} ${hx + 6} ${hy - 2} Z`} fill={t.accent} opacity={0.85} />}
         {pose.hold === 'conch' && <Path d={`M${hx - 3} ${hy - 4} Q${hx + 6} ${hy - 9} ${hx + 13} ${hy - 2} Q${hx + 6} ${hy + 6} ${hx - 3} ${hy + 3} Z`} fill={t.accent} opacity={0.9} />}
       </G>
     </G>
@@ -100,13 +115,17 @@ export function Horse({ fill, x = 0, y = 0, s = 1 }: { fill: string; x?: number;
 
 // The chariot with its two riders and two horses, 340 x 200. This is one piece so the
 // riders always sit right. `arjuna` and `krishna` are poses; Krishna can turn to face Arjuna.
-export function ChariotGroup({ t, arjuna, krishna, krishnaTurned = false }: { t: Tones; arjuna: Pose; krishna: Pose; krishnaTurned?: boolean }) {
+export function ChariotGroup({ t, arjuna, krishna, krishnaTurned = false, flag = true }: { t: Tones; arjuna: Pose; krishna: Pose; krishnaTurned?: boolean; flag?: boolean }) {
   const spokes = Array.from({ length: 8 }, (_, i) => i * 22.5);
   return (
     <>
       {/* flag */}
-      <Line x1={46} y1={124} x2={46} y2={14} stroke={t.near} strokeWidth={3} strokeLinecap="round" />
-      <Path d="M47 16 L86 27 L47 40 Z" fill={t.accent} opacity={0.75} />
+      {flag && (
+        <>
+          <Line x1={46} y1={124} x2={46} y2={14} stroke={t.near} strokeWidth={3} strokeLinecap="round" />
+          <Path d="M47 16 L86 27 L47 40 Z" fill={t.accent} opacity={0.75} />
+        </>
+      )}
       {/* horses, the far one a shade back */}
       <Horse fill={t.mid} x={222} y={80} s={1.0} />
       <Horse fill={t.near} x={196} y={90} s={1.0} />
@@ -247,3 +266,131 @@ export const Water = ({ stroke }: { stroke: string }) => (
 );
 // A bow lying on the ground, 70 x 20.
 export const BowDown = ({ stroke }: { stroke: string }) => <Path d="M4 16 Q35 -8 66 16" fill="none" stroke={stroke} strokeWidth={2.4} strokeLinecap="round" />;
+
+// ---- pieces first drawn for the Katha Upanishad ----
+
+// A sacrificial fire on a stepped altar, 100 x 120. The flame is its own piece so it can flicker.
+export const Altar = ({ fill }: { fill: string }) => (
+  <>
+    <Rect x={14} y={98} width={72} height={22} fill={fill} />
+    <Rect x={24} y={84} width={52} height={16} fill={fill} />
+  </>
+);
+// A flame, 60 x 90, standing on the bottom edge.
+export const Flame = ({ t }: { t: Tones }) => (
+  <>
+    <Path d="M30 0 Q52 34 46 60 Q44 88 30 90 Q16 88 14 60 Q8 34 30 0 Z" fill={t.accent} opacity={0.55} />
+    <Path d="M30 34 Q42 56 38 72 Q36 88 30 90 Q24 88 22 72 Q18 56 30 34 Z" fill={t.accent} opacity={0.9} />
+  </>
+);
+// A cow, 120 x 80, facing right.
+export const Cow = ({ fill }: { fill: string }) => (
+  <>
+    <Path d="M18 30 Q20 20 40 20 L84 20 Q96 20 98 34 L98 52 L18 52 Z" fill={fill} />
+    <Path d="M36 20 Q44 10 54 20 Z" fill={fill} />
+    <Path d="M92 24 L108 18 L116 30 L110 40 L96 38 Z" fill={fill} />
+    <Path d="M104 19 Q104 9 112 8" fill="none" stroke={fill} strokeWidth={3} strokeLinecap="round" />
+    <Path d="M18 30 Q8 36 10 58" fill="none" stroke={fill} strokeWidth={3} strokeLinecap="round" />
+    <Rect x={24} y={50} width={7} height={30} fill={fill} />
+    <Rect x={38} y={50} width={7} height={30} fill={fill} />
+    <Rect x={76} y={50} width={7} height={30} fill={fill} />
+    <Rect x={89} y={50} width={7} height={30} fill={fill} />
+  </>
+);
+// The door of Death's house: a tall dark gateway, 200 x 240.
+export const Gate = ({ fill, inner }: { fill: string; inner: string }) => (
+  <>
+    <Path d="M10 240 L10 60 L0 60 L0 44 L200 44 L200 60 L190 60 L190 240 Z" fill={fill} />
+    <Path d="M-6 44 L100 0 L206 44 Z" fill={fill} />
+    <Path d="M56 240 L56 118 Q100 70 144 118 L144 240 Z" fill={inner} />
+  </>
+);
+// A crescent moon, 80 x 80.
+export const Moon = ({ t, cut }: { t: Tones; cut: string }) => (
+  <>
+    <Circle cx={40} cy={40} r={30} fill={t.accent} opacity={0.5} />
+    <Circle cx={52} cy={34} r={27} fill={cut} />
+  </>
+);
+// Stars, 390 x 120.
+export const Stars = ({ t }: { t: Tones }) => (
+  <G fill={t.accent} opacity={0.55}>
+    {[[30, 20], [78, 64], [120, 14], [166, 48], [214, 22], [250, 78], [292, 34], [330, 10], [364, 62], [52, 96], [196, 100], [312, 92]].map(([x, y], i) => (
+      <Circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 1.8 : 1.1} />
+    ))}
+  </G>
+);
+// A road that forks: one branch climbs, one goes down, 390 x 110.
+export const Fork = ({ t }: { t: Tones }) => (
+  <G fill="none" strokeLinecap="round">
+    <Path d="M0 96 L150 92" stroke={t.mid} strokeWidth={9} />
+    <Path d="M150 92 Q250 84 380 18" stroke={t.accent} strokeWidth={2.4} opacity={0.8} />
+    <Path d="M150 92 Q260 100 390 104" stroke={t.mid} strokeWidth={9} />
+  </G>
+);
+// A narrow ridge, sharp as a razor's edge, 390 x 150.
+export const Ridge = ({ fill, t }: { fill: string; t: Tones }) => (
+  <>
+    <Path d="M0 150 L0 112 L120 84 L250 40 L390 6 L390 150 Z" fill={fill} />
+    <Path d="M0 112 L120 84 L250 40 L390 6" fill="none" stroke={t.accent} strokeWidth={1.2} opacity={0.6} />
+  </>
+);
+// Rain, 390 x 260: slanted strokes. Moved by the `fall` motion.
+export const Rain = ({ stroke }: { stroke: string }) => (
+  <G stroke={stroke} strokeWidth={1.2} strokeLinecap="round" opacity={0.55}>
+    {Array.from({ length: 44 }, (_, i) => {
+      const x = (i * 53) % 390;
+      const y = (i * 97) % 240;
+      return <Line key={i} x1={x} y1={y} x2={x - 5} y2={y + 16} />;
+    })}
+  </G>
+);
+// A peak for the rain to fall on, 260 x 170.
+export const Peak = ({ fill }: { fill: string }) => <Path d="M0 170 L70 80 L104 104 L150 10 L200 90 L226 70 L260 170 Z" fill={fill} />;
+// The city of eleven gates, 300 x 150.
+export const City = ({ fill, t }: { fill: string; t: Tones }) => (
+  <>
+    <Path d="M0 150 L0 70 L16 70 L16 56 L30 56 L30 70 L60 70 L60 40 L72 22 L84 40 L84 70 L118 70 L118 30 L150 4 L182 30 L182 70 L214 70 L214 44 L226 28 L238 44 L238 70 L270 70 L270 56 L284 56 L284 70 L300 70 L300 150 Z" fill={fill} />
+    <G fill={t.accent} opacity={0.7}>
+      {[10, 36, 66, 96, 126, 143, 160, 190, 220, 250, 278].map((x, i) => (
+        <Path key={i} d={`M${x} 150 L${x} ${i === 5 ? 104 : 122} Q${x + 6} ${i === 5 ? 92 : 112} ${x + 12} ${i === 5 ? 104 : 122} L${x + 12} 150 Z`} />
+      ))}
+    </G>
+  </>
+);
+// The tree with its root above and branches below, 200 x 230.
+export const RootTree = ({ fill, t }: { fill: string; t: Tones }) => (
+  <>
+    <G fill="none" stroke={t.accent} strokeWidth={1.6} strokeLinecap="round" opacity={0.75}>
+      <Path d="M100 44 Q90 20 60 8" />
+      <Path d="M100 44 Q100 18 104 2" />
+      <Path d="M100 44 Q114 22 142 10" />
+      <Path d="M100 44 Q76 30 44 30" />
+      <Path d="M100 44 Q128 32 158 32" />
+    </G>
+    <Path d="M92 40 L108 40 L106 120 L94 120 Z" fill={fill} />
+    <Circle cx={100} cy={150} r={46} fill={fill} />
+    <Circle cx={56} cy={136} r={32} fill={fill} />
+    <Circle cx={146} cy={138} r={34} fill={fill} />
+    <Circle cx={80} cy={188} r={30} fill={fill} />
+    <Circle cx={126} cy={190} r={28} fill={fill} />
+  </>
+);
+// A row of small lamps: one fire, many forms. 260 x 60.
+export const Lamps = ({ fill, t }: { fill: string; t: Tones }) => (
+  <>
+    {[20, 75, 130, 185, 240].map((x) => (
+      <G key={x}>
+        <Path d={`M${x - 14} 44 Q${x} 62 ${x + 14} 44 Z`} fill={fill} />
+        <Path d={`M${x} 14 Q${x + 8} 32 ${x} 44 Q${x - 8} 32 ${x} 14 Z`} fill={t.accent} opacity={0.85} />
+      </G>
+    ))}
+  </>
+);
+// The mouth of a cave, 240 x 200: the "secret place" of the heart.
+export const Cave = ({ fill, inner }: { fill: string; inner: string }) => (
+  <>
+    <Path d="M0 200 L10 90 Q40 10 120 4 Q204 10 232 96 L240 200 Z" fill={fill} />
+    <Path d="M52 200 L58 118 Q76 52 122 50 Q170 54 184 120 L190 200 Z" fill={inner} />
+  </>
+);

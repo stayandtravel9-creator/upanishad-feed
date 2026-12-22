@@ -19,7 +19,7 @@ function Stepper({ label, value, min, max, onChange }: { label: string; value: n
 }
 
 // A row showing a Hindi + English text; tap to edit both.
-function BiRow({ title, value, onEdit, onDelete }: { title: string; value: Bi; onEdit: () => void; onDelete?: () => void }) {
+export function BiRow({ title, value, onEdit, onDelete }: { title: string; value: Bi; onEdit: () => void; onDelete?: () => void }) {
   return (
     <View style={[pg.row, { flexDirection: 'column', alignItems: 'stretch', gap: 4 }]}>
       <Text style={st.rowLabel}>{title}</Text>
@@ -35,10 +35,9 @@ function BiRow({ title, value, onEdit, onDelete }: { title: string; value: Bi; o
 
 type Editing = { title: string; value: Bi; save: (v: Bi) => void } | null;
 
-// Everything about the Meditate section, the practice gate and the opening
-// question. Each change is saved as you make it.
+// Everything about the Meditate section and the practice gate. Each change is saved as you make it.
 export function MedEditorScreen({ onBack }: { onBack: () => void }) {
-  const { meditation, gate, opening, setSetting, items } = useStore();
+  const { meditation, gate, setSetting, items } = useStore();
   const [editing, setEditing] = useState<Editing>(null);
   const [hi, setHi] = useState('');
   const [en, setEn] = useState('');
@@ -55,10 +54,7 @@ export function MedEditorScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <Page title="Meditation and progress" onBack={onBack} backLabel="Back">
-      <Text style={[pg.section, { marginTop: 4 }]}>OPENING QUESTION</Text>
-      <BiRow title="Shown once, when the app is first opened" value={opening} onEdit={() => edit('Opening question', opening, (v) => setSetting('opening', v))} />
-
-      <Text style={pg.section}>VERSES OPEN WITH PRACTICE</Text>
+      <Text style={[pg.section, { marginTop: 4 }]}>VERSES OPEN WITH PRACTICE</Text>
       <View style={pg.row}>
         <View style={{ flex: 1 }}>
           <Text style={pg.rowTitle}>Practice gate on</Text>
@@ -171,3 +167,4 @@ const st = StyleSheet.create({
   step: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
   stepText: { fontFamily: f.semi, fontSize: 22, color: c.text, lineHeight: 26 },
 });
+export const medStyles = st;

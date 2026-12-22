@@ -57,6 +57,7 @@ function mix(a: string, b: string, t: number): string {
   return '#' + ch(1) + ch(3) + ch(5);
 }
 export const tone = {
+  ground: c.ground,
   floor: mix(c.ground, c.text, 0.035),
   far: mix(c.ground, c.text, 0.085),
   mid: mix(c.ground, c.text, 0.14),

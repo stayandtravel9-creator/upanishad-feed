@@ -3,6 +3,7 @@ import { kathaOrder, kathaText, kathaTranslit } from './kathaText';
 import { kathaMeanings } from './kathaMeanings';
 import { kathaPauses } from './kathaPauses';
 import { kathaWords } from './kathaWords';
+import { kathaSceneFor } from '../scenes/kathaScenes';
 
 // The feed in reading order: all 119 verses, with pause cards placed between them.
 //   Sanskrit            -> kathaText.ts      (generated from the source text)
@@ -18,6 +19,7 @@ export const katha: FeedItem[] = kathaOrder.flatMap((ref, i) => {
     ref,
     index: i + 1,
     speaker: m.speaker,
+    scene: kathaSceneFor(ref),
     sloka: kathaText[ref],
     translit: kathaTranslit[ref],
     hi: m.hi,

@@ -8,9 +8,16 @@ import { Page } from './Page';
 
 // Choose which text to read.
 export function TextsScreen({ onBack }: { onBack: () => void }) {
-  const { book, setBook, lang, t } = useStore();
+  const { book, setBook, lang, welcome, intent, askAgain, t } = useStore();
+  const mine = welcome.options.find((o) => o.id === intent);
   return (
     <Page title={t('texts')} onBack={onBack} backLabel={t('back')}>
+      {!!mine && (
+        <View style={st.practice}>
+          <Text style={st.now}>{t('yourPractice').toUpperCase()}</Text>
+          <Text style={st.daily}>{mine.daily[lang]}</Text>
+        </View>
+      )}
       {books.map((b) => {
         const on = b.id === book;
         const have = b.items.filter((i) => i.type === 'verse').length;
@@ -34,6 +41,9 @@ export function TextsScreen({ onBack }: { onBack: () => void }) {
           </Pressable>
         );
       })}
+      <Pressable style={st.again} onPress={askAgain} accessibilityRole="button">
+        <Text style={st.againText}>{t('askAgain')}</Text>
+      </Pressable>
     </Page>
   );
 }
@@ -44,5 +54,9 @@ const st = StyleSheet.create({
   now: { fontFamily: f.medium, fontSize: 13, letterSpacing: 1, color: c.accent, marginBottom: 8 },
   title: { fontFamily: f.sanskrit, fontSize: 26, lineHeight: 38, color: c.text },
   sub: { fontFamily: f.regular, fontSize: 16, lineHeight: 25, color: c.soft, marginTop: 6 },
+  practice: { borderLeftWidth: 2, borderLeftColor: c.accent, paddingLeft: 16, paddingVertical: 4, marginBottom: 24 },
+  daily: { fontFamily: f.regular, fontSize: 18, lineHeight: 29, color: c.text },
+  again: { height: 48, justifyContent: 'center', alignSelf: 'flex-start' },
+  againText: { fontFamily: f.medium, fontSize: 15, color: c.accent },
   count: { fontFamily: f.regular, fontSize: 14, color: c.muted, marginTop: 12 },
 });

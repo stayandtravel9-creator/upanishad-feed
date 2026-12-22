@@ -17,7 +17,7 @@ export type Actor = {
   draw: (t: Tones) => React.ReactNode;
   enter?: 'left' | 'right' | 'fade';
   delay?: number; // ms before it enters
-  motion?: 'sway' | 'bob' | 'drift' | 'pulse';
+  motion?: 'sway' | 'bob' | 'drift' | 'pulse' | 'flicker' | 'fall';
   period?: number; // ms for one loop of its motion
   phase?: number; // 0..1, where a drifting piece starts
   opacity?: number;
@@ -51,7 +51,7 @@ function ActorView({ a, s, active, still }: { a: Actor; s: number; active: boole
 
   useEffect(() => {
     if (!active || still || !a.motion) return;
-    const period = a.period || (a.motion === 'drift' ? 60000 : a.motion === 'pulse' ? 2600 : a.motion === 'bob' ? 3400 : 5200);
+    const period = a.period || (a.motion === 'drift' ? 60000 : a.motion === 'pulse' || a.motion === 'flicker' ? 2600 : a.motion === 'fall' ? 3200 : a.motion === 'bob' ? 3400 : 5200);
     const start = a.motion === 'drift' ? a.phase || 0 : 0;
     loop.setValue(start);
     let running: Animated.CompositeAnimation;
@@ -82,6 +82,16 @@ function ActorView({ a, s, active, still }: { a: Actor; s: number; active: boole
     transform.push({ translateY: loop.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -2.2 * s, 0] }) });
   } else if (a.motion === 'drift') {
     transform.push({ translateX: loop.interpolate({ inputRange: [0, 1], outputRange: [-(left + width), STAGE_W * s - left] }) });
+  } else if (a.motion === 'flicker') {
+    // a flame: breathes from its foot
+    transform.push({ translateY: height / 2 });
+    transform.push({ scaleY: loop.interpolate({ inputRange: [0, 0.3, 0.6, 1], outputRange: [1, 1.07, 0.95, 1] }) });
+    transform.push({ scaleX: loop.interpolate({ inputRange: [0, 0.3, 0.6, 1], outputRange: [1, 0.96, 1.03, 1] }) });
+    transform.push({ translateY: -height / 2 });
+  } else if (a.motion === 'fall') {
+    // rain: slides down and fades, then starts again from the top
+    transform.push({ translateY: loop.interpolate({ inputRange: [0, 1], outputRange: [-26 * s, 26 * s] }) });
+    opacity = Animated.multiply(enter, loop.interpolate({ inputRange: [0, 0.2, 0.8, 1], outputRange: [0, a.opacity ?? 1, a.opacity ?? 1, 0] }));
   } else if (a.motion === 'pulse') {
     transform.push({ scale: loop.interpolate({ inputRange: [0, 1], outputRange: [0.75, 1.25] }) });
     opacity = Animated.multiply(enter, loop.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, a.opacity ?? 1, 0] }));

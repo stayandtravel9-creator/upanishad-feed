@@ -45,4 +45,7 @@ export type MedConfig = { intro: Bi; reasons: MedReason[]; levels: MedLevel[] };
 export type GateConfig = { enabled: boolean; initialCards: number; cardsPerSitting: number };
 export type MedPlan = { reasonId: string; levelId: string; times: string[]; startedAt: number; sessions: number[] };
 export type GateItem = { id: 'gate'; type: 'gate' };
-export type SettingKey = 'paywall' | 'meditation' | 'gate' | 'opening';
+// First-time questions: each answer suggests a text and one small daily practice.
+export type WelcomeOption = { id: string; hi: string; en: string; book: BookId; daily: Bi };
+export type WelcomeConfig = { question: Bi; options: WelcomeOption[] };
+export type SettingKey = 'paywall' | 'meditation' | 'gate' | 'opening' | 'welcome';

@@ -12,10 +12,10 @@ import { GateCard } from '../components/GateCard';
 import { FlagSheet } from '../components/FlagSheet';
 import { EditSheet } from '../components/EditSheet';
 import { WordsSheet } from '../components/WordsSheet';
-import { BookIcon, BookmarkIcon, GearIcon, SitIcon } from '../components/Icons';
+import { BookIcon, BookmarkIcon, GearIcon, SitIcon, SoundIcon } from '../components/Icons';
 
 export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'saved' | 'meditate' | 'texts') => void; visible: boolean }) {
-  const { feed, items, book, t } = useStore();
+  const { feed, items, book, sound, setSound, t } = useStore();
   const [width, setWidth] = useState(0);
   const insets = useSafeAreaInsets();
   const [height, setHeight] = useState(0);
@@ -40,7 +40,7 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
 
   const render = ({ item, index }: { item: FeedItem | PaywallItem | GateItem; index: number }) => (
     <View style={{ height }}>
-      {item.type === 'verse' && <VerseCard verse={item} width={width} active={visible && index === active} top={top} bottom={bottom} onFlag={setFlagging} onEdit={setEditing} onWords={(v) => setWordsId(v.id)} />}
+      {item.type === 'verse' && <VerseCard verse={item} width={width} height={height} active={visible && index === active} top={top} bottom={bottom} onFlag={setFlagging} onEdit={setEditing} onWords={(v) => setWordsId(v.id)} />}
       {item.type === 'question' && <QuestionCard item={item} top={top} bottom={bottom} onEdit={setEditing} />}
       {item.type === 'practice' && (
         <PracticeCard item={item} active={visible && index === active} top={top} bottom={bottom} onEdit={setEditing} />
@@ -79,6 +79,9 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
         <Pressable style={st.icon} onPress={() => onOpen('meditate')} accessibilityRole="button" accessibilityLabel={t('meditate')}>
           <SitIcon color={onSaffron ? c.ink : c.accent} />
         </Pressable>
+        <Pressable style={st.icon} onPress={() => setSound(!sound)} accessibilityRole="button" accessibilityLabel={sound ? t('soundOff') : t('soundOn')}>
+          <SoundIcon off={!sound} color={onSaffron ? c.ink : sound ? c.text : c.muted} />
+        </Pressable>
         <Pressable style={st.icon} onPress={() => onOpen('texts')} accessibilityRole="button" accessibilityLabel={t('texts')}>
           <BookIcon color={onSaffron ? c.ink : c.text} />
         </Pressable>
@@ -99,5 +102,5 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
 const st = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: c.ground },
   bar: { position: 'absolute', right: 14, flexDirection: 'row', gap: 2 },
-  icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 46, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

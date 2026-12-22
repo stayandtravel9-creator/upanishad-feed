@@ -39,3 +39,9 @@ export const SitIcon = ({ size = 22, color = c.text }: P) => (
 export const BookIcon = ({ size = 22, color = c.text }: P) => (
   <Svg {...base(size)}><Path d="M12 6c-2-1.6-5-2-8-1.5v13c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.5v-13c-3-.5-6-.1-8 1.5zM12 6v13" {...stroke(color)} /></Svg>
 );
+export const SoundIcon = ({ size = 22, color = c.text, off }: P & { off?: boolean }) => (
+  <Svg {...base(size)}>
+    <Path d="M4 10v4h3l5 4V6l-5 4z" {...stroke(color)} />
+    {off ? <Path d="M16 9.5l5 5M21 9.5l-5 5" {...stroke(color)} /> : <Path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" {...stroke(color)} />}
+  </Svg>
+);

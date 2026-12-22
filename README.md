@@ -109,3 +109,9 @@ The Hindi and English meanings, the word-by-word layer (especially the grammar t
 - The app now holds more than one text. `src/data/books.ts` lists them; the Texts screen (book icon) switches between them.
 - Bhagavad Gita, chapters 1 and 2 (119 of 701 verses): Sanskrit from the `gita/gita` dataset (Unlicense) through `scripts/build_gita.py <verse.json> 1 2`; Hindi and English meanings in `src/data/gitaMeanings.ts` are our own drafts; pause cards in `gitaPauses.ts`. To add chapters, run the script with more chapter numbers and add meanings.
 - Story scenes: animated paper-cut scenes under the Gita verses. Rules in `docs/scenes.md`; parts in `src/scenes/parts.tsx`; the stage in `src/scenes/Stage.tsx`; the Gita's 11 scenes and their verse ranges in `src/scenes/gitaScenes.tsx`. Readers can turn them off in Settings.
+
+## 0.5.0: Katha scenes, background sound, first-time questions
+
+- Katha Upanishad now has 21 story scenes for all 119 verses (`src/scenes/kathaScenes.tsx`). Nachiketa is the small figure with the tuft; Yama has the horned crown and the staff.
+- Background sound: a soft looping drone (`assets/sound/drone.wav`, made by `python3 scripts/make_drone.py`, played by `src/sound.tsx` with `expo-audio`). Mute from the speaker icon in the top bar or in Settings. It stops in the Meditate screen and when the app is put away.
+- First-time questions: a new reader is asked what they are looking for; each answer suggests a text and one daily practice, and the reader can still pick any text. Defaults in `src/data/welcome.ts`; everything is editable in Editor > First-time questions (server setting name: `welcome`). This replaces the old single opening question.

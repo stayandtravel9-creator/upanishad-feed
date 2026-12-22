@@ -12,6 +12,7 @@ Every text in the app can have story scenes: a small paper-cut stage at the bott
 ## The cast
 
 - A character is drawn once, in `src/scenes/parts.tsx`, and reused. The same Arjuna and the same Krishna appear in every scene; only the pose changes.
+- Katha Upanishad cast: Nachiketa is the small figure with the tuft; Yama has the horned crown and the staff; the father has the top-knot and beard.
 - A character is recognised by one mark: Krishna by the tall crown with a peacock feather, Arjuna by the bow, a king by the spiked crown, a narrator by the raised hand. Keep that mark in every pose.
 - New characters get one mark of their own before they are used anywhere.
 
@@ -25,7 +26,7 @@ Every text in the app can have story scenes: a small paper-cut stage at the bott
 ## Motion
 
 - Actors enter when the card comes into view (slide in from their side, 1.4 seconds), then idle.
-- Idle motion is one of: `sway`, `bob`, `drift`, `pulse`. Nothing loops faster than about 2.5 seconds, and nothing moves more than a few pixels except drifting clouds.
+- Idle motion is one of: `sway`, `bob`, `drift`, `pulse`, `flicker` (flames), `fall` (rain). Nothing loops faster than about 2.5 seconds, and nothing moves more than a few pixels except drifting clouds.
 - Only the card in view moves. Reduce-motion on the phone shows the scene still.
 - Characters do not act (no lip or face movement). A change of pose between scenes tells the story.
 
@@ -34,3 +35,11 @@ Every text in the app can have story scenes: a small paper-cut stage at the bott
 1. If a new shape is needed, add it to `parts.tsx` in the same style and units.
 2. Add the scene to the book's scenes file and map its verses.
 3. Build the web app, open the verses at phone size, take screenshots and look at them. Fix overlaps, anything hiding the text, and anything that reads as a blob.
+
+## Long verses
+
+When a verse is so long that its words would run into the picture, the picture fades back to about a quarter strength on that card (`crowded` in `VerseCard.tsx`). Do not move or shrink a scene to make room.
+
+## Sound
+
+One soft drone plays under the feed (`assets/sound/drone.wav`, made by `scripts/make_drone.py`, played by `src/sound.tsx`). It is quiet, loops without a seam, stops in the Meditate screen and when the app is put away, and the reader can mute it from the top bar or Settings. Scenes have no sound effects of their own.
