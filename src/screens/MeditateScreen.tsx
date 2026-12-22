@@ -5,6 +5,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
 import { num } from '../strings';
+import { sat, sittingsLabel } from '../time';
 import { c, f } from '../theme';
 import { MedLevel } from '../types';
 import { cancelAlarm, prepareRing, remindersSupported, scheduleEndAlarm, setDailyReminders, startRing, stopRing } from '../notify';
@@ -40,7 +41,7 @@ function TimeRow({ value, onChange, lang }: { value: string; onChange: (v: strin
 }
 
 export function MeditateScreen({ onBack }: { onBack: () => void }) {
-  const { meditation, plan, lang, startPlan, setPlanTimes, clearPlan, recordSitting, t } = useStore();
+  const { meditation, plan, lang, startPlan, setPlanTimes, clearPlan, recordSitting, medSeconds, sittings, t } = useStore();
   const insets = useSafeAreaInsets();
   const pick = (b: { hi: string; en: string }) => (lang === 'hi' ? b.hi : b.en);
 
@@ -56,6 +57,8 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
   const [left, setLeft] = useState(0);
   const [ringing, setRinging] = useState(false);
   const alarmId = useRef<string | null>(null);
+  const startedAt = useRef(0);
+  const planned = useRef(0);
 
   const reason = meditation.reasons.find((r) => r.id === plan?.reasonId) || null;
   const level = meditation.levels.find((l) => l.id === plan?.levelId) || null;
@@ -92,6 +95,8 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
   const begin = async (l: MedLevel) => {
     const seconds = l.minutes * 60;
     prepareRing();
+    startedAt.current = Date.now();
+    planned.current = seconds;
     setLeft(seconds);
     setRinging(false);
     setEndAt(Date.now() + seconds * 1000);
@@ -101,12 +106,14 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
     cancelAlarm(alarmId.current);
     alarmId.current = null;
     setEndAt(null);
+    // Stopped before the bell: the time sat until now still counts.
+    recordSitting(Math.min(planned.current, (Date.now() - startedAt.current) / 1000));
   };
   const stopAlarm = () => {
     stopRing();
     setRinging(false);
     setEndAt(null);
-    recordSitting();
+    recordSitting(planned.current);
   };
 
   // ---------- sitting in progress ----------
@@ -154,6 +161,7 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
       <Page title={t('meditate')} onBack={onBack} backLabel={t('back')}>
         <Text style={st.day}>{t('day')} {num(lang, Math.min(dayNo, level.days))} <Text style={st.dayOf}>/ {num(lang, level.days)}</Text></Text>
         <Text style={pg.rowSub}>{pick(reason)} · {t('sittingsToday')}: {num(lang, satToday)} / {num(lang, level.timesPerDay)}</Text>
+        <Text style={[pg.rowSub, { marginTop: 4 }]}>{t('timeSat')}: {sat(lang, medSeconds)} · {sittingsLabel(lang, sittings)}</Text>
         {finished && <Text style={[st.body, { color: c.accent, marginTop: 14 }]}>{t('planDone')}</Text>}
 
         <Text style={pg.section}>{t('todayInstruction').toUpperCase()}</Text>

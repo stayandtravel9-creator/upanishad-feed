@@ -1,4 +1,4 @@
-import { Bi, GateConfig, MedConfig } from '../types';
+import { Bi, StopConfig, MedConfig } from '../types';
 
 // Starting content for the Meditate section. Everything here can be changed
 // from Editor > Meditation and progress, without touching code.
@@ -8,7 +8,7 @@ export const defaultOpening: Bi = {
   en: 'If Death stood in front of you, what would you ask?',
 };
 
-export const defaultGate: GateConfig = { enabled: true, initialCards: 6, cardsPerSitting: 4 };
+export const defaultStops: StopConfig = { every: 5, maxPushes: 2 };
 
 export const defaultMeditation: MedConfig = {
   intro: {

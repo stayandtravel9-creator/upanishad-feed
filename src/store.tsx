@@ -3,8 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { config } from './config';
 import { api, online } from './api';
 import { bookOf, books } from './data/books';
-import { Bi, BookId, FeedItem, Flag, FlagReason, GateConfig, GateItem, Lang, LangMode, MedConfig, MedPlan, Override, Overrides, PaywallConfig, PaywallItem, SettingKey, WelcomeConfig } from './types';
-import { defaultGate, defaultMeditation, defaultOpening } from './data/meditation';
+import { Bi, BookId, FeedItem, Flag, FlagReason, Lang, LangMode, MedConfig, MedPlan, Override, Overrides, PaywallConfig, PaywallItem, ReadMode, SettingKey, StopConfig, StopItem, WelcomeConfig } from './types';
+import { defaultMeditation, defaultOpening, defaultStops } from './data/meditation';
 import { defaultWelcome } from './data/welcome';
 import { StringKey, tr } from './strings';
 
@@ -22,7 +22,7 @@ type Persisted = {
   opened: boolean; // has answered (or passed) the opening question
   opening: Bi;
   meditation: MedConfig;
-  gate: GateConfig;
+  stops: StopConfig;
   plan: MedPlan | null;
   sittings: number; // completed sittings, ever
   translit: boolean | null; // English-letter line under the verse; null = follow the language
@@ -31,6 +31,12 @@ type Persisted = {
   sound: boolean; // background drone
   welcome: WelcomeConfig; // the first-time questions
   intent: string | null; // the answer the reader chose there
+  defaultMode: ReadMode; // just read, or read and meditate
+  modes: Partial<Record<BookId, ReadMode>>; // the same choice, per text
+  stopAt: Partial<Record<BookId, number>>; // the next stop comes after this many verses
+  pushes: Partial<Record<BookId, number>>; // times in a row the stop was pushed back
+  place: Partial<Record<BookId, string>>; // the card the reader was last on
+  medSeconds: number; // all the time sat, ever
 };
 
 const KEY = 'upanishad.state.v1';
@@ -50,7 +56,7 @@ const initial: Persisted = {
   opened: false,
   opening: defaultOpening,
   meditation: defaultMeditation,
-  gate: defaultGate,
+  stops: defaultStops,
   plan: null,
   sittings: 0,
   translit: null,
@@ -59,6 +65,12 @@ const initial: Persisted = {
   sound: true,
   welcome: defaultWelcome,
   intent: null,
+  defaultMode: 'read',
+  modes: {},
+  stopAt: {},
+  pushes: {},
+  place: {},
+  medSeconds: 0,
 };
 
 type Store = Persisted & {
@@ -69,9 +81,17 @@ type Store = Persisted & {
   setBook: (b: BookId) => void;
   setScenes: (on: boolean) => void;
   setSound: (on: boolean) => void;
-  completeWelcome: (intent: string | null, book: BookId) => void;
+  completeWelcome: (intent: string | null, book: BookId, mode: ReadMode) => void;
   askAgain: () => void;
-  feed: (FeedItem | PaywallItem | GateItem)[]; // what this reader sees
+  feed: (FeedItem | PaywallItem | StopItem)[]; // what this reader sees
+  readMode: ReadMode; // for the text being read
+  modeOf: (b: BookId) => ReadMode;
+  setReadMode: (b: BookId, m: ReadMode) => void;
+  setPlace: (itemId: string) => void;
+  pushStop: () => void;
+  skipStop: () => void;
+  canPush: boolean;
+  versesRead: number; // how far the reader is in this text
   editor: boolean;
   showTranslit: boolean;
   setTranslit: (on: boolean) => void;
@@ -91,7 +111,7 @@ type Store = Persisted & {
   startPlan: (reasonId: string, levelId: string, times: string[]) => void;
   setPlanTimes: (times: string[]) => void;
   clearPlan: () => void;
-  recordSitting: () => void;
+  recordSitting: (seconds: number) => void;
   startSubscription: () => Promise<string | null>;
   refreshEntitlement: () => Promise<boolean>;
 };
@@ -155,7 +175,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             overrides: boot.overrides || {},
             paywall: boot.settings?.paywall || s.paywall,
             meditation: boot.settings?.meditation || s.meditation,
-            gate: boot.settings?.gate || s.gate,
+            stops: boot.settings?.stops || s.stops,
             opening: boot.settings?.opening || s.opening,
             welcome: boot.settings?.welcome || s.welcome,
             subscriber: !!ent.active,
@@ -178,19 +198,38 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const allItems = useMemo(() => applyOverrides(books.flatMap((b) => b.items), state.overrides), [state.overrides]);
   const editor = !!state.editorKey;
 
-  // What the reader sees: first the practice gate (verses open as you sit),
-  // then the paywall. Editor mode always sees everything.
-  const feed = useMemo<(FeedItem | PaywallItem | GateItem)[]>(() => {
+  // Where the reader is, counted in verses (question cards belong to the verse before them).
+  const ordinals = useMemo(() => {
+    const map: Record<string, number> = {};
+    let n = 0;
+    for (const it of items) {
+      if (it.type === 'verse') n += 1;
+      map[it.id] = n;
+    }
+    return map;
+  }, [items]);
+  const readMode: ReadMode = state.modes[state.book] || state.defaultMode;
+  const versesRead = ordinals[state.place[state.book] || ''] || 0;
+  const every = Math.max(1, state.stops.every);
+  const stopAt = state.stopAt[state.book] ?? every;
+  const pushed = state.pushes[state.book] || 0;
+
+  // What the reader sees. The short practice cards are gone: in "read and meditate" a stop
+  // to sit comes after every few verses instead. Then the paywall. Editor mode sees everything.
+  const feed = useMemo<(FeedItem | PaywallItem | StopItem)[]>(() => {
     if (editor) return items;
-    let list: (FeedItem | PaywallItem | GateItem)[] = items;
-    const g = state.gate;
-    const open = Math.max(1, g.initialCards + state.sittings * g.cardsPerSitting);
-    if (g.enabled && open < items.length) list = [...items.slice(0, open), { id: 'gate', type: 'gate' }];
+    const cards = items.filter((i) => i.type !== 'practice');
+    let list: (FeedItem | PaywallItem | StopItem)[] = cards;
+    if (readMode === 'meditate') {
+      const cut = cards.findIndex((i) => ordinals[i.id] > stopAt);
+      const upto = cut === -1 ? cards : cards.slice(0, cut);
+      if (upto.some((i) => i.type === 'verse')) list = [...upto, { id: 'stop', type: 'stop' }];
+    }
     const p = state.paywall;
     const free = Math.max(1, p.freeCards);
-    if (p.enabled && !state.subscriber && free < list.length) list = [...items.slice(0, free), { id: 'paywall', type: 'paywall' }];
+    if (p.enabled && !state.subscriber && free < list.length) list = [...cards.slice(0, free), { id: 'paywall', type: 'paywall' }];
     return list;
-  }, [items, state.paywall, state.gate, state.sittings, state.subscriber, editor]);
+  }, [items, ordinals, readMode, stopAt, state.paywall, state.subscriber, editor]);
 
   const store: Store = {
     ...state,
@@ -200,8 +239,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     feed,
     setBook: (book) => patch({ book }),
     setScenes: (scenes) => patch({ scenes }),
+    readMode,
+    versesRead,
+    canPush: pushed < Math.max(0, state.stops.maxPushes),
+    modeOf: (b) => state.modes[b] || state.defaultMode,
+    // Turning "read and meditate" on puts the first stop a few verses ahead of where the reader is.
+    setReadMode: (b, m) =>
+      setState((s) => {
+        const at = b === s.book ? versesRead : 0;
+        return { ...s, modes: { ...s.modes, [b]: m }, stopAt: { ...s.stopAt, [b]: at + every }, pushes: { ...s.pushes, [b]: 0 } };
+      }),
+    setPlace: (itemId) => setState((s) => (s.place[s.book] === itemId ? s : { ...s, place: { ...s.place, [s.book]: itemId } })),
+    // "One more verse": this stop, and so every stop after it, moves one verse later.
+    pushStop: () => setState((s) => ({ ...s, stopAt: { ...s.stopAt, [s.book]: stopAt + 1 }, pushes: { ...s.pushes, [s.book]: pushed + 1 } })),
+    // "Not today": read on; the next stop comes after the usual number of verses.
+    skipStop: () => setState((s) => ({ ...s, stopAt: { ...s.stopAt, [s.book]: stopAt + every }, pushes: { ...s.pushes, [s.book]: 0 } })),
     setSound: (sound) => patch({ sound }),
-    completeWelcome: (intent, book) => patch({ opened: true, intent, book }),
+    completeWelcome: (intent, book, m) =>
+      setState((s) => ({ ...s, opened: true, intent, book, defaultMode: m, modes: { ...s.modes, [book]: m } })),
     askAgain: () => patch({ opened: false }),
     editor,
     t: (key) => tr(state.lang, key),
@@ -281,12 +336,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     startPlan: (reasonId, levelId, times) => patch({ plan: { reasonId, levelId, times, startedAt: Date.now(), sessions: [] } }),
     setPlanTimes: (times) => setState((s) => (s.plan ? { ...s, plan: { ...s.plan, times } } : s)),
     clearPlan: () => patch({ plan: null }),
-    recordSitting: () =>
-      setState((s) => ({
-        ...s,
-        sittings: s.sittings + 1,
-        plan: s.plan ? { ...s.plan, sessions: [...s.plan.sessions, Date.now()] } : s.plan,
-      })),
+    // Every sitting adds to the total time. A sitting of a minute or more also counts as
+    // "sat": the next stop moves a few verses past where the reader is now.
+    recordSitting: (seconds) =>
+      setState((s) => {
+        const sat = Math.max(0, Math.round(seconds));
+        if (sat < 60) return { ...s, medSeconds: s.medSeconds + sat };
+        return {
+          ...s,
+          medSeconds: s.medSeconds + sat,
+          sittings: s.sittings + 1,
+          stopAt: { ...s.stopAt, [s.book]: versesRead + every },
+          pushes: { ...s.pushes, [s.book]: 0 },
+          plan: s.plan ? { ...s.plan, sessions: [...s.plan.sessions, Date.now()] } : s.plan,
+        };
+      }),
     startSubscription: async () => {
       if (!online) return null;
       const r = await api.createSubscription(state.deviceId);

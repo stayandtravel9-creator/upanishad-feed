@@ -1,26 +1,33 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, NativeScrollEvent, NativeSyntheticEvent, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
 import { c } from '../theme';
-import { FeedItem, GateItem, PaywallItem, Verse } from '../types';
+import { FeedItem, PaywallItem, StopItem, Verse } from '../types';
 import { VerseCard } from '../components/VerseCard';
 import { QuestionCard } from '../components/QuestionCard';
-import { PracticeCard } from '../components/PracticeCard';
 import { PaywallCard } from '../components/PaywallCard';
-import { GateCard } from '../components/GateCard';
+import { StopCard } from '../components/StopCard';
 import { FlagSheet } from '../components/FlagSheet';
 import { EditSheet } from '../components/EditSheet';
 import { WordsSheet } from '../components/WordsSheet';
 import { BookIcon, BookmarkIcon, GearIcon, SitIcon, SoundIcon } from '../components/Icons';
 
 export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'saved' | 'meditate' | 'texts') => void; visible: boolean }) {
-  const { feed, items, book, sound, setSound, t } = useStore();
+  const { feed, items, book, place, setPlace, sound, setSound, t } = useStore();
   const [width, setWidth] = useState(0);
   const insets = useSafeAreaInsets();
   const [height, setHeight] = useState(0);
-  const [active, setActive] = useState(0);
-  useEffect(() => setActive(0), [book]);
+  // Open each text where the reader left it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const start = useMemo(() => Math.max(0, feed.findIndex((i) => i.id === place[book])), [book]);
+  const [active, setActive] = useState(start);
+  useEffect(() => setActive(start), [book, start]);
+  // Remember the card in view (the stop and the paywall are not places in the text).
+  useEffect(() => {
+    const cur = feed[active];
+    if (cur && (cur.type === 'verse' || cur.type === 'question')) setPlace(cur.id);
+  }, [active, feed, setPlace]);
   const [flagging, setFlagging] = useState<FeedItem | null>(null);
   const [editing, setEditing] = useState<FeedItem | null>(null);
   const [wordsId, setWordsId] = useState<string | null>(null);
@@ -38,15 +45,12 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
     [height],
   );
 
-  const render = ({ item, index }: { item: FeedItem | PaywallItem | GateItem; index: number }) => (
+  const render = ({ item, index }: { item: FeedItem | PaywallItem | StopItem; index: number }) => (
     <View style={{ height }}>
       {item.type === 'verse' && <VerseCard verse={item} width={width} height={height} active={visible && index === active} top={top} bottom={bottom} onFlag={setFlagging} onEdit={setEditing} onWords={(v) => setWordsId(v.id)} />}
       {item.type === 'question' && <QuestionCard item={item} top={top} bottom={bottom} onEdit={setEditing} />}
-      {item.type === 'practice' && (
-        <PracticeCard item={item} active={visible && index === active} top={top} bottom={bottom} onEdit={setEditing} />
-      )}
       {item.type === 'paywall' && <PaywallCard top={top} bottom={bottom} />}
-      {item.type === 'gate' && <GateCard top={top} bottom={bottom} onMeditate={() => onOpen('meditate')} />}
+      {item.type === 'stop' && <StopCard top={top} bottom={bottom} onMeditate={() => onOpen('meditate')} />}
     </View>
   );
 
@@ -72,6 +76,7 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
           scrollEventThrottle={100}
           windowSize={3}
           initialNumToRender={2}
+          initialScrollIndex={start}
           keyboardShouldPersistTaps="handled"
         />
       )}

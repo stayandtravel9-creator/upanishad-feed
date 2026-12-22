@@ -115,3 +115,11 @@ The Hindi and English meanings, the word-by-word layer (especially the grammar t
 - Katha Upanishad now has 21 story scenes for all 119 verses (`src/scenes/kathaScenes.tsx`). Nachiketa is the small figure with the tuft; Yama has the horned crown and the staff.
 - Background sound: a soft looping drone (`assets/sound/drone.wav`, made by `python3 scripts/make_drone.py`, played by `src/sound.tsx` with `expo-audio`). Mute from the speaker icon in the top bar or in Settings. It stops in the Meditate screen and when the app is put away.
 - First-time questions: a new reader is asked what they are looking for; each answer suggests a text and one daily practice, and the reader can still pick any text. Defaults in `src/data/welcome.ts`; everything is editable in Editor > First-time questions (server setting name: `welcome`). This replaces the old single opening question.
+
+## 0.6.0: Just read, or read and meditate
+
+- Each text is read in one of two ways, chosen at first opening and changeable on the Texts page: "Just read" (no stops) or "Read and meditate" (a stop to sit after every few verses).
+- The stop card offers "Sit now" and "One more verse". "One more verse" moves that stop, and so every later one, a verse on; after it has been used twice in a row the choice becomes "Not today". Both numbers are in Editor > Meditation and progress (server setting name: `stops`; default 5 verses, 2 pushes).
+- This replaces the old practice gate (verses locked until a sitting) and the short practice cards, which are no longer shown. Question cards stay in both modes.
+- Total time sat is recorded: a full sitting adds its length, a sitting ended early adds the time actually sat. A sitting of a minute or more moves the next stop past where the reader is. The total shows on the stop card, the Meditate page and the Texts page.
+- Each text reopens at the card the reader was last on.

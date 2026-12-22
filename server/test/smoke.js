@@ -31,11 +31,11 @@ const fakeRazorpay = async (url, init) => {
     await j('/api/items/k-1-3-3', { method: 'PUT', headers: adminH, body: JSON.stringify({ hi: 'नया अर्थ' }) });
     await j('/api/config/paywall', { method: 'PUT', headers: adminH, body: JSON.stringify({ value: { enabled: true, freeCards: 5, priceLabel: '₹499 / year' } }) });
     assert.strictEqual((await j('/api/config/nope', { method: 'PUT', headers: adminH, body: JSON.stringify({ value: {} }) })).status, 404);
-    await j('/api/config/gate', { method: 'PUT', headers: adminH, body: JSON.stringify({ value: { enabled: true, initialCards: 6, cardsPerSitting: 4 } }) });
+    await j('/api/config/stops', { method: 'PUT', headers: adminH, body: JSON.stringify({ value: { every: 4, maxPushes: 2 } }) });
     const boot = (await j('/api/bootstrap')).body;
     assert.strictEqual(boot.overrides['k-1-3-3'].hi, 'नया अर्थ');
     assert.deepStrictEqual(boot.settings.paywall, { enabled: true, freeCards: 5, priceLabel: '₹499 / year' });
-    assert.strictEqual(boot.settings.gate.cardsPerSitting, 4);
+    assert.strictEqual(boot.settings.stops.every, 4);
 
     await j('/api/flags', { method: 'POST', body: JSON.stringify({ id: 'f1', itemId: 'k-1-3-3', ref: '1.3.3', reason: 'hi', note: 'typo' }) });
     assert.strictEqual((await j('/api/flags')).status, 401);

@@ -68,8 +68,8 @@ function createApp({ store, env, fetchImpl = fetch }) {
   }));
 
   // Settings you change from Editor: paywall, meditation plans and texts,
-  // the practice gate and the opening question.
-  const SETTINGS = ['paywall', 'meditation', 'gate', 'opening', 'welcome'];
+  // the meditation stops and the first-time questions.
+  const SETTINGS = ['paywall', 'meditation', 'stops', 'opening', 'welcome'];
   app.put('/api/config/:name', admin, wrap(async (req, res) => {
     if (!SETTINGS.includes(req.params.name)) return res.status(404).json({ error: 'unknown setting' });
     const value = req.body && req.body.value;

@@ -45,7 +45,7 @@ export function EditorScreen({ onBack, onMeditation, onWelcome }: { onBack: () =
       <Pressable style={pg.row} onPress={onMeditation} accessibilityRole="button">
         <View style={{ flex: 1 }}>
           <Text style={pg.rowTitle}>Meditation and progress</Text>
-          <Text style={pg.rowSub}>Reasons, plans, daily instructions and the practice gate.</Text>
+          <Text style={pg.rowSub}>Reasons, plans, daily instructions and the stops in "Read and meditate".</Text>
         </View>
       </Pressable>
 

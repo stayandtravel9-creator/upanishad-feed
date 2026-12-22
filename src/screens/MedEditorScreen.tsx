@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useStore } from '../store';
 import { Bi, MedConfig, MedLevel, MedReason } from '../types';
 import { c, f } from '../theme';
@@ -35,9 +35,9 @@ export function BiRow({ title, value, onEdit, onDelete }: { title: string; value
 
 type Editing = { title: string; value: Bi; save: (v: Bi) => void } | null;
 
-// Everything about the Meditate section and the practice gate. Each change is saved as you make it.
+// Everything about the Meditate section and the stops in "read and meditate". Each change is saved as you make it.
 export function MedEditorScreen({ onBack }: { onBack: () => void }) {
-  const { meditation, gate, setSetting, items } = useStore();
+  const { meditation, stops, setSetting } = useStore();
   const [editing, setEditing] = useState<Editing>(null);
   const [hi, setHi] = useState('');
   const [en, setEn] = useState('');
@@ -54,16 +54,10 @@ export function MedEditorScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <Page title="Meditation and progress" onBack={onBack} backLabel="Back">
-      <Text style={[pg.section, { marginTop: 4 }]}>VERSES OPEN WITH PRACTICE</Text>
-      <View style={pg.row}>
-        <View style={{ flex: 1 }}>
-          <Text style={pg.rowTitle}>Practice gate on</Text>
-          <Text style={pg.rowSub}>New cards open only after a sitting. Paying does not skip this.</Text>
-        </View>
-        <Switch value={gate.enabled} onValueChange={(v) => setSetting('gate', { ...gate, enabled: v })} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.text} />
-      </View>
-      <Stepper label="Cards open at the start" value={gate.initialCards} min={1} max={items.length} onChange={(v) => setSetting('gate', { ...gate, initialCards: v })} />
-      <Stepper label="Cards opened by each sitting" value={gate.cardsPerSitting} min={1} max={50} onChange={(v) => setSetting('gate', { ...gate, cardsPerSitting: v })} />
+      <Text style={[pg.section, { marginTop: 4 }]}>STOPS IN "READ AND MEDITATE"</Text>
+      <Text style={[pg.rowSub, { marginBottom: 6 }]}>A reader who chose "Read and meditate" is asked to sit after every few verses. "Just read" has no stops.</Text>
+      <Stepper label="Verses between stops" value={stops.every} min={1} max={50} onChange={(v) => setSetting('stops', { ...stops, every: v })} />
+      <Stepper label={'"One more verse" allowed in a row'} value={stops.maxPushes} min={0} max={10} onChange={(v) => setSetting('stops', { ...stops, maxPushes: v })} />
 
       <Text style={pg.section}>FIRST MESSAGE</Text>
       <BiRow title="Shown before the reader picks a reason" value={meditation.intro} onEdit={() => edit('First message', meditation.intro, (v) => save({ ...meditation, intro: v }))} />

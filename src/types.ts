@@ -42,10 +42,13 @@ export type Bi = { hi: string; en: string };
 export type MedReason = { id: string; hi: string; en: string; days: Bi[] }; // days = instruction for day 1, 2, ... (the last one repeats)
 export type MedLevel = { id: string; hi: string; en: string; minutes: number; timesPerDay: number; days: number };
 export type MedConfig = { intro: Bi; reasons: MedReason[]; levels: MedLevel[] };
-export type GateConfig = { enabled: boolean; initialCards: number; cardsPerSitting: number };
+// Read and meditate: a stop to sit comes after every `every` verses; the reader may push it
+// one verse later `maxPushes` times in a row.
+export type ReadMode = 'read' | 'meditate';
+export type StopConfig = { every: number; maxPushes: number };
 export type MedPlan = { reasonId: string; levelId: string; times: string[]; startedAt: number; sessions: number[] };
-export type GateItem = { id: 'gate'; type: 'gate' };
+export type StopItem = { id: 'stop'; type: 'stop' };
 // First-time questions: each answer suggests a text and one small daily practice.
 export type WelcomeOption = { id: string; hi: string; en: string; book: BookId; daily: Bi };
 export type WelcomeConfig = { question: Bi; options: WelcomeOption[] };
-export type SettingKey = 'paywall' | 'meditation' | 'gate' | 'opening' | 'welcome';
+export type SettingKey = 'paywall' | 'meditation' | 'stops' | 'opening' | 'welcome';
