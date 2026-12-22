@@ -4,9 +4,10 @@ import { useStore } from '../store';
 import { num } from '../strings';
 import { c, f } from '../theme';
 import { Page, pg } from './Page';
+import { bookOf } from '../data/books';
 
 export function SavedScreen({ onBack }: { onBack: () => void }) {
-  const { items, saved, notes, lang, opening, t } = useStore();
+  const { allItems: items, saved, notes, lang, opening, t } = useStore();
   const verses = items.filter((i) => i.type === 'verse' && saved.includes(i.id));
   const thoughts = items.filter((i) => i.type === 'question' && notes[i.id]);
 
@@ -17,7 +18,7 @@ export function SavedScreen({ onBack }: { onBack: () => void }) {
       {verses.map((v) =>
         v.type !== 'verse' ? null : (
           <View key={v.id} style={[pg.row, { flexDirection: 'column', alignItems: 'stretch', gap: 8 }]}>
-            <Text style={pg.rowSub}>{t('upanishad')} · {num(lang, v.ref)}</Text>
+            <Text style={pg.rowSub}>{bookOf(v.book).title[lang]} · {num(lang, v.ref)}</Text>
             <Text style={{ fontFamily: f.sanskrit, fontSize: 17, lineHeight: 31, color: c.soft }}>{v.sloka.join('\n')}</Text>
             <Text style={{ fontFamily: f.regular, fontSize: 16, lineHeight: 26, color: c.text }}>{lang === 'hi' ? v.hi : v.en}</Text>
           </View>

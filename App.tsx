@@ -14,8 +14,9 @@ import { EditorScreen } from './src/screens/EditorScreen';
 import { MeditateScreen } from './src/screens/MeditateScreen';
 import { MedEditorScreen } from './src/screens/MedEditorScreen';
 import { OpeningScreen } from './src/screens/OpeningScreen';
+import { TextsScreen } from './src/screens/TextsScreen';
 
-type Screen = 'feed' | 'settings' | 'saved' | 'editor' | 'meditate' | 'medEditor';
+type Screen = 'feed' | 'settings' | 'saved' | 'editor' | 'meditate' | 'medEditor' | 'texts';
 
 function Root() {
   const { ready, opened } = useStore();
@@ -39,6 +40,7 @@ function Root() {
       {/* The feed stays mounted so the reader returns to the same verse. */}
       <FeedScreen onOpen={setScreen} visible={screen === 'feed'} />
       {screen === 'settings' && <SettingsScreen onBack={() => setScreen('feed')} onEditor={() => setScreen('editor')} />}
+      {screen === 'texts' && <TextsScreen onBack={() => setScreen('feed')} />}
       {screen === 'saved' && <SavedScreen onBack={() => setScreen('feed')} />}
       {screen === 'editor' && <EditorScreen onBack={() => setScreen('settings')} onMeditation={() => setScreen('medEditor')} />}
       {screen === 'medEditor' && <MedEditorScreen onBack={() => setScreen('editor')} />}

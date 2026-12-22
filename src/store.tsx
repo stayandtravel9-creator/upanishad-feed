@@ -2,8 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { config } from './config';
 import { api, online } from './api';
-import { katha } from './data/katha';
-import { Bi, FeedItem, Flag, FlagReason, GateConfig, GateItem, Lang, LangMode, MedConfig, MedPlan, Override, Overrides, PaywallConfig, PaywallItem, SettingKey } from './types';
+import { bookOf, books } from './data/books';
+import { Bi, BookId, FeedItem, Flag, FlagReason, GateConfig, GateItem, Lang, LangMode, MedConfig, MedPlan, Override, Overrides, PaywallConfig, PaywallItem, SettingKey } from './types';
 import { defaultGate, defaultMeditation, defaultOpening } from './data/meditation';
 import { StringKey, tr } from './strings';
 
@@ -25,6 +25,8 @@ type Persisted = {
   plan: MedPlan | null;
   sittings: number; // completed sittings, ever
   translit: boolean | null; // English-letter line under the verse; null = follow the language
+  book: BookId; // the text being read
+  scenes: boolean; // story scenes under the verses
 };
 
 const KEY = 'upanishad.state.v1';
@@ -48,12 +50,17 @@ const initial: Persisted = {
   plan: null,
   sittings: 0,
   translit: null,
+  book: 'katha',
+  scenes: true,
 };
 
 type Store = Persisted & {
   ready: boolean;
   t: (key: StringKey) => string;
-  items: FeedItem[]; // every card, with edits applied
+  items: FeedItem[]; // every card of the text being read, with edits applied
+  allItems: FeedItem[]; // the same for every text (Saved uses this)
+  setBook: (b: BookId) => void;
+  setScenes: (on: boolean) => void;
   feed: (FeedItem | PaywallItem | GateItem)[]; // what this reader sees
   editor: boolean;
   showTranslit: boolean;
@@ -124,6 +131,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       if (!loaded.deviceId) loaded.deviceId = newId() + newId();
       if (loaded.mode === 'hi' || loaded.mode === 'en') loaded.lang = loaded.mode;
+      if (!books.some((b) => b.id === loaded.book)) loaded.book = 'katha';
       if (!alive) return;
       setState(loaded);
       setReady(true);
@@ -155,7 +163,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const patch = useCallback((p: Partial<Persisted>) => setState((s) => ({ ...s, ...p })), []);
 
-  const items = useMemo(() => applyOverrides(katha, state.overrides), [state.overrides]);
+  const items = useMemo(() => applyOverrides(bookOf(state.book).items, state.overrides), [state.book, state.overrides]);
+  const allItems = useMemo(() => applyOverrides(books.flatMap((b) => b.items), state.overrides), [state.overrides]);
   const editor = !!state.editorKey;
 
   // What the reader sees: first the practice gate (verses open as you sit),
@@ -176,7 +185,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     ...state,
     ready,
     items,
+    allItems,
     feed,
+    setBook: (book) => patch({ book }),
+    setScenes: (scenes) => patch({ scenes }),
     editor,
     t: (key) => tr(state.lang, key),
     showTranslit: state.translit === null ? state.lang === 'en' : state.translit,

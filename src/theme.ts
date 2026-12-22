@@ -50,6 +50,21 @@ export const palettes: Record<string, Palette> = {
 export const paletteName = process.env.EXPO_PUBLIC_PALETTE && palettes[process.env.EXPO_PUBLIC_PALETTE] ? process.env.EXPO_PUBLIC_PALETTE : DEFAULT_PALETTE;
 export const c: Palette = palettes[paletteName];
 
+// Paper layers for the story scenes: each a step lighter than the card behind it.
+function mix(a: string, b: string, t: number): string {
+  const n = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
+  const ch = (i: number) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * t).toString(16).padStart(2, '0');
+  return '#' + ch(1) + ch(3) + ch(5);
+}
+export const tone = {
+  floor: mix(c.ground, c.text, 0.035),
+  far: mix(c.ground, c.text, 0.085),
+  mid: mix(c.ground, c.text, 0.14),
+  near: mix(c.ground, c.text, 0.25),
+  accent: c.accent,
+};
+export type Tones = typeof tone;
+
 export const f = {
   sanskrit: 'TiroDevanagariSanskrit_400Regular',
   regular: 'Mukta_400Regular',

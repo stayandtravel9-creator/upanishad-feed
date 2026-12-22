@@ -36,3 +36,6 @@ export const SitIcon = ({ size = 22, color = c.text }: P) => (
     <Circle cx="12" cy="12" r="3.5" {...stroke(color)} />
   </Svg>
 );
+export const BookIcon = ({ size = 22, color = c.text }: P) => (
+  <Svg {...base(size)}><Path d="M12 6c-2-1.6-5-2-8-1.5v13c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.5v-13c-3-.5-6-.1-8 1.5zM12 6v13" {...stroke(color)} /></Svg>
+);

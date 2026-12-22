@@ -14,7 +14,7 @@ const modes: { key: LangMode; title: StringKey; sub: StringKey }[] = [
 ];
 
 export function SettingsScreen({ onBack, onEditor }: { onBack: () => void; onEditor: () => void }) {
-  const { mode, setMode, paywall, subscriber, editor, unlockEditor, showTranslit, setTranslit, t } = useStore();
+  const { mode, setMode, paywall, subscriber, editor, unlockEditor, showTranslit, setTranslit, scenes, setScenes, t } = useStore();
   const [asking, setAsking] = useState(false);
   const [key, setKey] = useState('');
   const [wrong, setWrong] = useState(false);
@@ -58,6 +58,19 @@ export function SettingsScreen({ onBack, onEditor }: { onBack: () => void; onEdi
           value={showTranslit}
           onValueChange={setTranslit}
           accessibilityLabel={t('translitTitle')}
+          trackColor={{ true: c.accent, false: c.border }}
+          thumbColor={c.text}
+        />
+      </View>
+      <View style={pg.row}>
+        <View style={{ flex: 1 }}>
+          <Text style={pg.rowTitle}>{t('storyScenes')}</Text>
+          <Text style={pg.rowSub}>{t('storyScenesSub')}</Text>
+        </View>
+        <Switch
+          value={scenes}
+          onValueChange={setScenes}
+          accessibilityLabel={t('storyScenes')}
           trackColor={{ true: c.accent, false: c.border }}
           thumbColor={c.text}
         />

@@ -14,6 +14,7 @@ export const katha: FeedItem[] = kathaOrder.flatMap((ref, i) => {
   const verse: Verse = {
     id: 'k-' + ref.replace(/\./g, '-'),
     type: 'verse',
+    book: 'katha',
     ref,
     index: i + 1,
     speaker: m.speaker,

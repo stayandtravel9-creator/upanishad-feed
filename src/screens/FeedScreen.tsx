@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, NativeScrollEvent, NativeSyntheticEvent, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
@@ -12,13 +12,15 @@ import { GateCard } from '../components/GateCard';
 import { FlagSheet } from '../components/FlagSheet';
 import { EditSheet } from '../components/EditSheet';
 import { WordsSheet } from '../components/WordsSheet';
-import { BookmarkIcon, GearIcon, SitIcon } from '../components/Icons';
+import { BookIcon, BookmarkIcon, GearIcon, SitIcon } from '../components/Icons';
 
-export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'saved' | 'meditate') => void; visible: boolean }) {
-  const { feed, items, t } = useStore();
+export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'saved' | 'meditate' | 'texts') => void; visible: boolean }) {
+  const { feed, items, book, t } = useStore();
+  const [width, setWidth] = useState(0);
   const insets = useSafeAreaInsets();
   const [height, setHeight] = useState(0);
   const [active, setActive] = useState(0);
+  useEffect(() => setActive(0), [book]);
   const [flagging, setFlagging] = useState<FeedItem | null>(null);
   const [editing, setEditing] = useState<FeedItem | null>(null);
   const [wordsId, setWordsId] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
 
   const render = ({ item, index }: { item: FeedItem | PaywallItem | GateItem; index: number }) => (
     <View style={{ height }}>
-      {item.type === 'verse' && <VerseCard verse={item} active={visible && index === active} top={top} bottom={bottom} onFlag={setFlagging} onEdit={setEditing} onWords={(v) => setWordsId(v.id)} />}
+      {item.type === 'verse' && <VerseCard verse={item} width={width} active={visible && index === active} top={top} bottom={bottom} onFlag={setFlagging} onEdit={setEditing} onWords={(v) => setWordsId(v.id)} />}
       {item.type === 'question' && <QuestionCard item={item} top={top} bottom={bottom} onEdit={setEditing} />}
       {item.type === 'practice' && (
         <PracticeCard item={item} active={visible && index === active} top={top} bottom={bottom} onEdit={setEditing} />
@@ -52,13 +54,17 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
   const onSaffron = current?.type === 'question';
 
   return (
-    <View style={st.wrap} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+    <View style={st.wrap} onLayout={(e) => {
+      setHeight(e.nativeEvent.layout.height);
+      setWidth(e.nativeEvent.layout.width);
+    }}>
       {height > 0 && (
         <FlatList
+          key={book}
           data={feed}
           keyExtractor={(i) => i.id}
           renderItem={render}
-          extraData={[active, visible, height]}
+          extraData={[active, visible, height, width]}
           pagingEnabled
           showsVerticalScrollIndicator={false}
           getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
@@ -72,6 +78,9 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
       <View style={[st.bar, { top: insets.top + 8 }]} pointerEvents="box-none">
         <Pressable style={st.icon} onPress={() => onOpen('meditate')} accessibilityRole="button" accessibilityLabel={t('meditate')}>
           <SitIcon color={onSaffron ? c.ink : c.accent} />
+        </Pressable>
+        <Pressable style={st.icon} onPress={() => onOpen('texts')} accessibilityRole="button" accessibilityLabel={t('texts')}>
+          <BookIcon color={onSaffron ? c.ink : c.text} />
         </Pressable>
         <Pressable style={st.icon} onPress={() => onOpen('saved')} accessibilityRole="button" accessibilityLabel={t('savedTitle')}>
           <BookmarkIcon size={22} color={onSaffron ? c.ink : c.text} />

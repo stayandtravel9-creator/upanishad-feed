@@ -103,3 +103,9 @@ The timer keeps the screen awake and vibrates until Stop is tapped. A phone noti
 ## Content note
 
 The Hindi and English meanings, the word-by-word layer (especially the grammar tags) and the meditation instructions were drafted for this app and should be reviewed by someone who knows Sanskrit before public release. The Sanskrit lines are split at the pada breaks, with sandhi opened at the break where needed.
+
+## Texts and story scenes (0.4.0)
+
+- The app now holds more than one text. `src/data/books.ts` lists them; the Texts screen (book icon) switches between them.
+- Bhagavad Gita, chapters 1 and 2 (119 of 701 verses): Sanskrit from the `gita/gita` dataset (Unlicense) through `scripts/build_gita.py <verse.json> 1 2`; Hindi and English meanings in `src/data/gitaMeanings.ts` are our own drafts; pause cards in `gitaPauses.ts`. To add chapters, run the script with more chapter numbers and add meanings.
+- Story scenes: animated paper-cut scenes under the Gita verses. Rules in `docs/scenes.md`; parts in `src/scenes/parts.tsx`; the stage in `src/scenes/Stage.tsx`; the Gita's 11 scenes and their verse ranges in `src/scenes/gitaScenes.tsx`. Readers can turn them off in Settings.

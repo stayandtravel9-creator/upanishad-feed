@@ -1,12 +1,17 @@
 export type Lang = 'hi' | 'en';
 export type LangMode = 'hi' | 'en' | 'switch';
 
+export type BookId = 'katha' | 'gita';
+export type Speaker = 'yama' | 'nachiketa' | 'narrator' | 'dhritarashtra' | 'sanjaya' | 'duryodhana' | 'arjuna' | 'krishna';
+
 export type Verse = {
   id: string;
   type: 'verse';
-  ref: string; // "1.3.3" = adhyaya.valli.verse
-  index: number; // position among all 119 verses
-  speaker: 'yama' | 'nachiketa' | 'narrator';
+  book: BookId;
+  ref: string; // "1.3.3" = adhyaya.valli.verse (Katha), "2.47" = chapter.verse (Gita)
+  index: number; // position among all the verses of the book
+  speaker: Speaker;
+  scene?: string; // the story scene drawn under this verse, when the book has scenes
   sloka: string[]; // one entry per line
   translit: string[]; // the same lines in plain English letters
   hi: string;

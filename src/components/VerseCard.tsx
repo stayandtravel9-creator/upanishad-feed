@@ -1,24 +1,31 @@
 import React, { useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useStore } from '../store';
-import { config } from '../config';
 import { num } from '../strings';
 import { c, f } from '../theme';
 import { FeedItem, Verse } from '../types';
 import { BookmarkIcon, FlagIcon, PencilIcon, ShareIcon } from './Icons';
 import { LivingRings } from './LivingRings';
+import { bookOf } from '../data/books';
+import { Stage, STAGE_H, STAGE_W } from '../scenes/Stage';
+import { sceneOf } from '../scenes';
 
-type Props = { verse: Verse; active: boolean; top: number; bottom: number; onFlag: (i: FeedItem) => void; onEdit: (i: FeedItem) => void; onWords: (v: Verse) => void };
+type Props = { verse: Verse; width: number; active: boolean; top: number; bottom: number; onFlag: (i: FeedItem) => void; onEdit: (i: FeedItem) => void; onWords: (v: Verse) => void };
 
 const web = Platform.OS === 'web';
 
-export function VerseCard({ verse, active, top, bottom, onFlag, onEdit, onWords }: Props) {
-  const { lang, mode, setLang, saved, toggleSaved, editor, showTranslit, t } = useStore();
+export function VerseCard({ verse, width, active, top, bottom, onFlag, onEdit, onWords }: Props) {
+  const { lang, mode, setLang, saved, toggleSaved, editor, showTranslit, scenes, t } = useStore();
+  const book = bookOf(verse.book);
+  const scene = scenes && width > 0 ? sceneOf(verse) : undefined;
+  const longest = Math.max(...verse.sloka.map((l) => l.length));
+  const webSize = Math.max(15, Math.min(22, Math.floor((width - 56) / (longest * 0.39))));
+  const stageH = scene ? Math.round((STAGE_H * width) / STAGE_W) : 0;
   const [open, setOpen] = useState(false);
   const isSaved = saved.includes(verse.id);
   const meaning = lang === 'hi' ? verse.hi : verse.en;
-  const refLabel = `${t('upanishad')} · ${num(lang, verse.ref)}`;
-  const progress = Math.min(1, verse.index / config.totalVerses);
+  const refLabel = `${book.title[lang]} · ${num(lang, verse.ref)}`;
+  const progress = Math.min(1, verse.index / book.total);
 
   const [copied, setCopied] = useState(false);
   const share = async () => {
@@ -42,24 +49,25 @@ export function VerseCard({ verse, active, top, bottom, onFlag, onEdit, onWords 
       onPress={() => setOpen((v) => !v)}
       accessibilityLabel={open ? undefined : t('tapMeaning')}
     >
-      {!open && <LivingRings active={active} />}
+      {scene ? <Stage scene={scene} active={active} dim={open ? 0.3 : verse.sloka.length > 2 ? 0.6 : 1} width={width} /> : !open && <LivingRings active={active} />}
 
       <View>
         <View style={st.headRow}>
           <Text style={st.head}>{refLabel}</Text>
-          <Text style={st.head}>{num(lang, verse.index)} / {num(lang, config.totalVerses)}</Text>
+          <Text style={st.head}>{num(lang, verse.index)} / {num(lang, book.total)}</Text>
         </View>
         <View style={st.track}><View style={[st.fill, { width: `${progress * 100}%` }]} /></View>
       </View>
 
       {!open ? (
-        <View style={st.center}>
+        <View style={[st.center, !!scene && { flex: 1, justifyContent: 'flex-start', paddingTop: 26, paddingBottom: stageH - bottom - 40 }]}>
+          {!!scene && <Text style={st.place}>{scene.place[lang]}</Text>}
           <Text style={st.speaker}>{t(verse.speaker).toUpperCase()}</Text>
           <View style={{ alignSelf: 'stretch', marginTop: 22 }}>
             {verse.sloka.map((line, i) => (
               <Text
                 key={i}
-                style={[st.slokaBig, web && st.slokaBigWeb]}
+                style={[st.slokaBig, web && { fontSize: webSize, lineHeight: Math.round(webSize * 1.8) }]}
                 numberOfLines={web ? undefined : 1}
                 adjustsFontSizeToFit={!web}
                 minimumFontScale={0.55}
@@ -145,12 +153,12 @@ const st = StyleSheet.create({
   track: { height: 2, backgroundColor: c.line, borderRadius: 2, marginTop: 12 },
   fill: { height: 2, backgroundColor: c.accent, borderRadius: 2 },
   center: { alignItems: 'center' },
+  place: { fontFamily: f.regular, fontSize: 15, color: c.soft, marginBottom: 10, textAlign: 'center' },
   speaker: { fontFamily: f.medium, fontSize: 14, letterSpacing: 1.1, color: c.accent },
   slokaBig: { fontFamily: f.sanskrit, fontSize: 27, lineHeight: 48, color: c.text, textAlign: 'center' },
   translit: { fontFamily: f.regular, fontSize: 16, lineHeight: 26, color: c.muted, textAlign: 'center' },
   openBody: { flex: 1, paddingTop: 22, paddingBottom: 10 },
   speakerSmall: { fontFamily: f.medium, fontSize: 13, letterSpacing: 1, color: c.accent },
-  slokaBigWeb: { fontSize: 22, lineHeight: 40 },
   slokaSmall: { fontFamily: f.sanskrit, fontSize: 17, lineHeight: 30, color: c.soft, marginTop: 10 },
   wordsBtn: { alignSelf: 'flex-start', height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: c.accent, justifyContent: 'center', marginTop: 16 },
   wordsText: { fontFamily: f.medium, fontSize: 15, color: c.accent },
