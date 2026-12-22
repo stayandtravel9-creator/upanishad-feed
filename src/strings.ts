@@ -33,6 +33,8 @@ const s = {
   langEnSub: { hi: 'संस्कृत श्लोक, बाकी सब अंग्रेज़ी में', en: 'Sanskrit verse, everything else in English' },
   langSwitch: { hi: 'कार्ड पर बदलें', en: 'Switch on the card' },
   langSwitchSub: { hi: 'हर कार्ड पर हिंदी / English बटन दिखेंगे', en: 'Each card shows Hindi / English buttons' },
+  translitTitle: { hi: 'अंग्रेज़ी अक्षरों में श्लोक', en: 'Verse in English letters' },
+  translitSub: { hi: 'संस्कृत श्लोक के नीचे उसका उच्चारण अंग्रेज़ी अक्षरों में', en: 'The Sanskrit verse spelled in English letters below it' },
   savedTitle: { hi: 'सहेजे हुए', en: 'Saved' },
   savedVerses: { hi: 'सहेजे हुए श्लोक', en: 'Saved verses' },
   myThoughts: { hi: 'मेरे विचार', en: 'My thoughts' },

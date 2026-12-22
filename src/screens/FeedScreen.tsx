@@ -38,7 +38,7 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
 
   const render = ({ item, index }: { item: FeedItem | PaywallItem | GateItem; index: number }) => (
     <View style={{ height }}>
-      {item.type === 'verse' && <VerseCard verse={item} top={top} bottom={bottom} onFlag={setFlagging} onEdit={setEditing} onWords={(v) => setWordsId(v.id)} />}
+      {item.type === 'verse' && <VerseCard verse={item} active={visible && index === active} top={top} bottom={bottom} onFlag={setFlagging} onEdit={setEditing} onWords={(v) => setWordsId(v.id)} />}
       {item.type === 'question' && <QuestionCard item={item} top={top} bottom={bottom} onEdit={setEditing} />}
       {item.type === 'practice' && (
         <PracticeCard item={item} active={visible && index === active} top={top} bottom={bottom} onEdit={setEditing} />

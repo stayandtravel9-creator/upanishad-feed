@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
 import { useStore } from '../store';
 import { config } from '../config';
 import { num } from '../strings';
 import { c, f } from '../theme';
 import { FeedItem, Verse } from '../types';
 import { BookmarkIcon, FlagIcon, PencilIcon, ShareIcon } from './Icons';
+import { LivingRings } from './LivingRings';
 
-type Props = { verse: Verse; top: number; bottom: number; onFlag: (i: FeedItem) => void; onEdit: (i: FeedItem) => void; onWords: (v: Verse) => void };
+type Props = { verse: Verse; active: boolean; top: number; bottom: number; onFlag: (i: FeedItem) => void; onEdit: (i: FeedItem) => void; onWords: (v: Verse) => void };
 
 const web = Platform.OS === 'web';
 
-export function VerseCard({ verse, top, bottom, onFlag, onEdit, onWords }: Props) {
-  const { lang, mode, setLang, saved, toggleSaved, editor, t } = useStore();
+export function VerseCard({ verse, active, top, bottom, onFlag, onEdit, onWords }: Props) {
+  const { lang, mode, setLang, saved, toggleSaved, editor, showTranslit, t } = useStore();
   const [open, setOpen] = useState(false);
   const isSaved = saved.includes(verse.id);
   const meaning = lang === 'hi' ? verse.hi : verse.en;
@@ -42,16 +42,7 @@ export function VerseCard({ verse, top, bottom, onFlag, onEdit, onWords }: Props
       onPress={() => setOpen((v) => !v)}
       accessibilityLabel={open ? undefined : t('tapMeaning')}
     >
-      {!open && (
-        <View style={st.rings} pointerEvents="none">
-          <Svg width={620} height={620} viewBox="0 0 620 620">
-            <Circle cx="310" cy="310" r="120" fill="none" stroke={c.accent} strokeOpacity={0.3} strokeWidth={1} />
-            <Circle cx="310" cy="310" r="180" fill="none" stroke={c.accent} strokeOpacity={0.18} strokeWidth={1} />
-            <Circle cx="310" cy="310" r="240" fill="none" stroke={c.accent} strokeOpacity={0.1} strokeWidth={1} />
-            <Circle cx="310" cy="310" r="300" fill="none" stroke={c.accent} strokeOpacity={0.06} strokeWidth={1} />
-          </Svg>
-        </View>
-      )}
+      {!open && <LivingRings active={active} />}
 
       <View>
         <View style={st.headRow}>
@@ -64,7 +55,7 @@ export function VerseCard({ verse, top, bottom, onFlag, onEdit, onWords }: Props
       {!open ? (
         <View style={st.center}>
           <Text style={st.speaker}>{t(verse.speaker).toUpperCase()}</Text>
-          <View style={{ alignSelf: 'stretch', marginTop: 24 }}>
+          <View style={{ alignSelf: 'stretch', marginTop: 22 }}>
             {verse.sloka.map((line, i) => (
               <Text
                 key={i}
@@ -77,6 +68,15 @@ export function VerseCard({ verse, top, bottom, onFlag, onEdit, onWords }: Props
               </Text>
             ))}
           </View>
+          {showTranslit && (
+            <View style={{ alignSelf: 'stretch', marginTop: 18 }}>
+              {verse.translit.map((line, i) => (
+                <Text key={i} style={st.translit} numberOfLines={web ? undefined : 1} adjustsFontSizeToFit={!web} minimumFontScale={0.6}>
+                  {line}
+                </Text>
+              ))}
+            </View>
+          )}
         </View>
       ) : (
         <View style={st.openBody}>
@@ -140,14 +140,14 @@ export function VerseCard({ verse, top, bottom, onFlag, onEdit, onWords }: Props
 
 const st = StyleSheet.create({
   card: { flex: 1, backgroundColor: c.ground, paddingHorizontal: 28, justifyContent: 'space-between', overflow: 'hidden' },
-  rings: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   head: { fontFamily: f.regular, fontSize: 14, color: c.muted },
   track: { height: 2, backgroundColor: c.line, borderRadius: 2, marginTop: 12 },
   fill: { height: 2, backgroundColor: c.accent, borderRadius: 2 },
   center: { alignItems: 'center' },
   speaker: { fontFamily: f.medium, fontSize: 14, letterSpacing: 1.1, color: c.accent },
-  slokaBig: { fontFamily: f.sanskrit, fontSize: 27, lineHeight: 50, color: c.text, textAlign: 'center' },
+  slokaBig: { fontFamily: f.sanskrit, fontSize: 27, lineHeight: 48, color: c.text, textAlign: 'center' },
+  translit: { fontFamily: f.regular, fontSize: 16, lineHeight: 26, color: c.muted, textAlign: 'center' },
   openBody: { flex: 1, paddingTop: 22, paddingBottom: 10 },
   speakerSmall: { fontFamily: f.medium, fontSize: 13, letterSpacing: 1, color: c.accent },
   slokaBigWeb: { fontSize: 22, lineHeight: 40 },

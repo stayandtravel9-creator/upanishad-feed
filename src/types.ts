@@ -8,6 +8,7 @@ export type Verse = {
   index: number; // position among all 119 verses
   speaker: 'yama' | 'nachiketa' | 'narrator';
   sloka: string[]; // one entry per line
+  translit: string[]; // the same lines in plain English letters
   hi: string;
   en: string;
   words?: WordLayer; // word-by-word layer, when this verse has one
@@ -23,7 +24,7 @@ export type Practice = { id: string; type: 'practice'; seconds: number; hi: stri
 export type FeedItem = Verse | Question | Practice;
 export type PaywallItem = { id: 'paywall'; type: 'paywall' };
 
-export type Override = { sloka?: string; hi?: string; en?: string; words?: string }; // words = a WordLayer as JSON
+export type Override = { sloka?: string; translit?: string; hi?: string; en?: string; words?: string }; // words = a WordLayer as JSON
 export type Overrides = Record<string, Override>;
 
 export type FlagReason = 'sloka' | 'hi' | 'en' | 'other';

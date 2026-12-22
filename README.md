@@ -10,6 +10,7 @@ A scroll feed for the Katha Upanishad: one Sanskrit verse per card, tap to see t
 - **Save and share** a verse. **Report** a mistake from any verse card.
 - **Editor mode** (Settings): correct any verse or meaning from the pencil on its card, change the paywall, read reports.
 - **Paywall**: off by default. When on, readers see a set number of free cards, then a subscribe card.
+- **English letters**: under each verse, the same Sanskrit spelled in plain English letters (aa, ee, oo, sh, ch), for readers who do not read Devanagari. On by default in English, off in Hindi; there is a switch in Settings.
 - **Word by word** (verses 1.1.1 to 1.1.29 so far): tap any word for its meaning and grammar, see the verse in plain sentence order, and read a short note on how it is built.
 - **Opening question**: asked once on first launch, before anything is shown. The answer stays on the phone.
 - **Meditate**: the reader picks a reason and experience level, gets a plan, chooses daily times, reads the day's instruction and sits with a timer and an end alarm.
@@ -34,9 +35,18 @@ Everything in the last three is edited in the app: Settings > Editor mode > Medi
 | Install-to-home-screen files for the web app | `pwa/`, `scripts/make-pwa.mjs` |
 | Server (edits, reports, Razorpay) | `server/` |
 
+## Colours
+
+`src/theme.ts` holds four palettes: `peacock` (the default), `gold`, `maroon` and `night`. To switch, change `DEFAULT_PALETTE` at the top of that file. Then match the app icon and splash to it:
+
+1. `python3 scripts/make_icons.py "<ground>" "<accent>"` with that palette's two colours.
+2. Replace the ground colour in `app.json`, `pwa/manifest.json` and `scripts/make-pwa.mjs`.
+
+The verse background is a slow ripple of rings (`src/components/LivingRings.tsx`). It runs only on the card in view and stays still when the phone is set to reduce motion.
+
 ## Where the Sanskrit comes from
 
-The Sanskrit is not typed by hand. `scripts/build_katha.py` reads the GRETIL e-text of the Katha Upanishad (`sa_kathopaniSad.xml` in https://github.com/ambuda-org/gretil, folder `1_sanskr/tei`), converts it from Roman letters to Devanagari by rule, and writes `src/data/kathaText.ts`. Five plain typing slips in the source are corrected in `scripts/katha_source.py` (`CORRECTIONS`), so each fix is on record.
+The Sanskrit is not typed by hand. `scripts/build_katha.py` reads the GRETIL e-text of the Katha Upanishad (`sa_kathopaniSad.xml` in https://github.com/ambuda-org/gretil, folder `1_sanskr/tei`), converts it from Roman letters to Devanagari by rule, and writes `src/data/kathaText.ts`. The plain-English spelling of each verse is made by rule from the same source in the same file. Five plain typing slips in the source are corrected in `scripts/katha_source.py` (`CORRECTIONS`), so each fix is on record.
 
 To regenerate: `pip install indic_transliteration`, then `python3 scripts/build_katha.py /path/to/sa_kathopaniSad.xml`.
 

@@ -53,7 +53,7 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style="light" />
       {/* On a wide browser window the app stays a phone-width column. */}
-      <View style={{ flex: 1, backgroundColor: '#07090C', alignItems: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: c.deep, alignItems: 'center' }}>
         <View style={{ flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? 480 : undefined, overflow: 'hidden' }}>
       {loaded ? (
         <StoreProvider>

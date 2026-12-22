@@ -9,6 +9,7 @@ import { Btn, Sheet, sheetStyles as ss } from './Sheet';
 export function EditSheet({ item, onClose }: { item: FeedItem | null; onClose: () => void }) {
   const { saveEdit, t } = useStore();
   const [sloka, setSloka] = useState('');
+  const [translit, setTranslitText] = useState('');
   const [hi, setHi] = useState('');
   const [en, setEn] = useState('');
   const [busy, setBusy] = useState(false);
@@ -17,6 +18,7 @@ export function EditSheet({ item, onClose }: { item: FeedItem | null; onClose: (
   useEffect(() => {
     if (!item) return;
     setSloka(item.type === 'verse' ? item.sloka.join('\n') : '');
+    setTranslitText(item.type === 'verse' ? item.translit.join('\n') : '');
     setHi(item.hi);
     setEn(item.en);
     setFailed(false);
@@ -25,7 +27,7 @@ export function EditSheet({ item, onClose }: { item: FeedItem | null; onClose: (
   const save = async () => {
     if (!item) return;
     setBusy(true);
-    const ok = await saveEdit(item.id, item.type === 'verse' ? { sloka, hi, en } : { hi, en });
+    const ok = await saveEdit(item.id, item.type === 'verse' ? { sloka, translit, hi, en } : { hi, en });
     setBusy(false);
     if (ok) onClose();
     else setFailed(true);
@@ -37,6 +39,8 @@ export function EditSheet({ item, onClose }: { item: FeedItem | null; onClose: (
         <>
           <Text style={ss.label}>Sanskrit (one line per row)</Text>
           <TextInput style={[ss.input, { minHeight: 130 }]} multiline value={sloka} onChangeText={setSloka} />
+          <Text style={ss.label}>The same lines in English letters</Text>
+          <TextInput style={[ss.input, { minHeight: 110 }]} multiline autoCapitalize="none" value={translit} onChangeText={setTranslitText} />
         </>
       )}
       <Text style={ss.label}>हिंदी</Text>

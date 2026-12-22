@@ -2,10 +2,10 @@
   "expo": {
     "name": "Upanishad",
     "slug": "upanishad-feed",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "backgroundColor": "#0F1218",
+    "backgroundColor": "#062A30",
     "plugins": [
       "expo-font",
       [
@@ -13,25 +13,25 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
-          "backgroundColor": "#0F1218"
+          "backgroundColor": "#062A30"
         }
       ],
       [
         "expo-notifications",
         {
-          "color": "#F0A63A"
+          "color": "#F6B93B"
         }
       ]
     ],
     "android": {
       "package": "me.rajeevshivah.upanishad",
-      "versionCode": 3,
+      "versionCode": 4,
       "permissions": [
         "VIBRATE",
         "POST_NOTIFICATIONS"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#0F1218",
+        "backgroundColor": "#062A30",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -44,8 +44,8 @@
       "favicon": "./assets/favicon.png",
       "name": "Upanishad",
       "shortName": "Upanishad",
-      "themeColor": "#0F1218",
-      "backgroundColor": "#0F1218",
+      "themeColor": "#062A30",
+      "backgroundColor": "#062A30",
       "lang": "en"
     }
   }

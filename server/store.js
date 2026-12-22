@@ -24,7 +24,7 @@ function memoryStore() {
 async function mongoStore(uri) {
   await mongoose.connect(uri);
   const opts = { versionKey: false };
-  const Override = mongoose.model('Override', new mongoose.Schema({ _id: String, sloka: String, hi: String, en: String, words: String }, opts));
+  const Override = mongoose.model('Override', new mongoose.Schema({ _id: String, sloka: String, translit: String, hi: String, en: String, words: String }, opts));
   const Setting = mongoose.model('Setting', new mongoose.Schema({ _id: String, value: mongoose.Schema.Types.Mixed }, opts));
   const Flag = mongoose.model('Flag', new mongoose.Schema({
     id: { type: String, index: true }, itemId: String, ref: String, reason: String, note: String,

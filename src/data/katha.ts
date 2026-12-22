@@ -1,5 +1,5 @@
 import { FeedItem, Verse } from '../types';
-import { kathaOrder, kathaText } from './kathaText';
+import { kathaOrder, kathaText, kathaTranslit } from './kathaText';
 import { kathaMeanings } from './kathaMeanings';
 import { kathaPauses } from './kathaPauses';
 import { kathaWords } from './kathaWords';
@@ -18,6 +18,7 @@ export const katha: FeedItem[] = kathaOrder.flatMap((ref, i) => {
     index: i + 1,
     speaker: m.speaker,
     sloka: kathaText[ref],
+    translit: kathaTranslit[ref],
     hi: m.hi,
     en: m.en,
     words: kathaWords[ref],

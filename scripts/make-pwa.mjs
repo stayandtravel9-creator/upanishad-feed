@@ -13,13 +13,13 @@ writeFileSync(join(dist, 'sw.js'), readFileSync(join(root, 'pwa', 'sw.js'), 'utf
 
 const head = `
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0F1218" />
+    <meta name="theme-color" content="#062A30" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Upanishad" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <meta name="description" content="One verse of the Katha Upanishad at a time. Written in Kashi." />
-    <style>html, body { background: #0F1218; overscroll-behavior: none; }</style>`;
+    <style>html, body { background: #062A30; overscroll-behavior: none; }</style>`;
 const register = `
     <script>
       if ('serviceWorker' in navigator) {

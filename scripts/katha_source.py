@@ -85,6 +85,26 @@ def deva_lines(v):
         out += parts
     return out
 
+def to_plain(iast):
+    """IAST -> plain English letters that anyone can read aloud (aa, ee, oo, sh, ch)."""
+    t = unicodedata.normalize('NFC', iast.strip().lower())
+    # an anusvara inside a word takes the sound of the letter after it; at a word's end it is m
+    t = re.sub(r'ṃ(?=[kgcjṭḍtdnṇśṣshy])', 'n', t)
+    t = t.replace('ṃ', 'm')
+    t = t.replace('jñ', 'gy').replace('kṣ', 'ksh')
+    t = t.replace('ch', '\x01').replace('c', 'ch').replace('\x01', 'chh')
+    for a, b in (('ā', 'aa'), ('ī', 'ee'), ('ū', 'oo'), ('ṝ', 'ree'), ('ṛ', 'ri'), ('ḷ', 'lri'), ('ś', 'sh'), ('ṣ', 'sh'),
+                 ('ṅ', 'n'), ('ñ', 'n'), ('ṭ', 't'), ('ḍ', 'd'), ('ṇ', 'n'), ('ḥ', 'h')):
+        t = t.replace(a, b)
+    return re.sub(r"\s+'", "'", t)
+
+def plain_lines(v):
+    """The same display lines as deva_lines, in plain English letters."""
+    out = []
+    for half in v['iast']:
+        out += [to_plain(x) for x in split_line(half)]
+    return out
+
 def ref(v):
     return f"{1 if v['valli'] <= 3 else 2}.{(v['valli'] - 1) % 3 + 1}.{v['n']}"
 

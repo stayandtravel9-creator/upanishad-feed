@@ -24,6 +24,7 @@ type Persisted = {
   gate: GateConfig;
   plan: MedPlan | null;
   sittings: number; // completed sittings, ever
+  translit: boolean | null; // English-letter line under the verse; null = follow the language
 };
 
 const KEY = 'upanishad.state.v1';
@@ -46,6 +47,7 @@ const initial: Persisted = {
   gate: defaultGate,
   plan: null,
   sittings: 0,
+  translit: null,
 };
 
 type Store = Persisted & {
@@ -54,6 +56,8 @@ type Store = Persisted & {
   items: FeedItem[]; // every card, with edits applied
   feed: (FeedItem | PaywallItem | GateItem)[]; // what this reader sees
   editor: boolean;
+  showTranslit: boolean;
+  setTranslit: (on: boolean) => void;
   setMode: (m: LangMode) => void;
   setLang: (l: Lang) => void;
   toggleSaved: (id: string) => void;
@@ -91,6 +95,9 @@ function applyOverrides(list: FeedItem[], overrides: Overrides): FeedItem[] {
     if (typeof o.en === 'string' && o.en.trim()) next.en = o.en;
     if (next.type === 'verse' && typeof o.sloka === 'string' && o.sloka.trim()) {
       next.sloka = o.sloka.split('\n').map((l) => l.trim()).filter(Boolean);
+    }
+    if (next.type === 'verse' && typeof o.translit === 'string' && o.translit.trim()) {
+      next.translit = o.translit.split('\n').map((l) => l.trim()).filter(Boolean);
     }
     if (next.type === 'verse' && typeof o.words === 'string' && o.words) {
       try {
@@ -172,6 +179,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     feed,
     editor,
     t: (key) => tr(state.lang, key),
+    showTranslit: state.translit === null ? state.lang === 'en' : state.translit,
+    setTranslit: (on) => patch({ translit: on }),
     setMode: (mode) => patch(mode === 'switch' ? { mode } : { mode, lang: mode }),
     setLang: (lang) => patch({ lang }),
     toggleSaved: (id) =>

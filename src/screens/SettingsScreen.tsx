@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { useStore } from '../store';
 import { LangMode } from '../types';
 import { StringKey } from '../strings';
@@ -14,7 +14,7 @@ const modes: { key: LangMode; title: StringKey; sub: StringKey }[] = [
 ];
 
 export function SettingsScreen({ onBack, onEditor }: { onBack: () => void; onEditor: () => void }) {
-  const { mode, setMode, paywall, subscriber, editor, unlockEditor, t } = useStore();
+  const { mode, setMode, paywall, subscriber, editor, unlockEditor, showTranslit, setTranslit, t } = useStore();
   const [asking, setAsking] = useState(false);
   const [key, setKey] = useState('');
   const [wrong, setWrong] = useState(false);
@@ -47,6 +47,20 @@ export function SettingsScreen({ onBack, onEditor }: { onBack: () => void; onEdi
             </Pressable>
           );
         })}
+      </View>
+
+      <View style={pg.row}>
+        <View style={{ flex: 1 }}>
+          <Text style={pg.rowTitle}>{t('translitTitle')}</Text>
+          <Text style={pg.rowSub}>{t('translitSub')}</Text>
+        </View>
+        <Switch
+          value={showTranslit}
+          onValueChange={setTranslit}
+          accessibilityLabel={t('translitTitle')}
+          trackColor={{ true: c.accent, false: c.border }}
+          thumbColor={c.text}
+        />
       </View>
 
       {paywall.enabled && (
