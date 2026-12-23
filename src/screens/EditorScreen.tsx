@@ -11,7 +11,7 @@ const reasonLabel: Record<Flag['reason'], string> = { sloka: 'Sanskrit verse', h
 
 // Your own control room: paywall settings and readers' reports.
 // Verses and meanings are edited from the pencil button on each card.
-export function EditorScreen({ onBack, onMeditation, onWelcome }: { onBack: () => void; onMeditation: () => void; onWelcome: () => void }) {
+export function EditorScreen({ onBack, onMeditation, onWelcome, onJyotish }: { onBack: () => void; onMeditation: () => void; onWelcome: () => void; onJyotish: () => void }) {
   const { paywall, setPaywall, loadFlags, resolveFlag, lockEditor, feed, items } = useStore();
   const [flags, setFlags] = useState<Flag[]>([]);
   const [price, setPrice] = useState(paywall.priceLabel);
@@ -46,6 +46,14 @@ export function EditorScreen({ onBack, onMeditation, onWelcome }: { onBack: () =
         <View style={{ flex: 1 }}>
           <Text style={pg.rowTitle}>Meditation and progress</Text>
           <Text style={pg.rowSub}>Reasons, plans, daily instructions and the stops in "Read and meditate".</Text>
+        </View>
+      </Pressable>
+
+      <Text style={pg.section}>JYOTISH</Text>
+      <Pressable style={pg.row} onPress={onJyotish} accessibilityRole="button">
+        <View style={{ flex: 1 }}>
+          <Text style={pg.rowTitle}>Jyotish readings</Text>
+          <Text style={pg.rowSub}>Turn the section on, make it paid or free, and correct, review or hide each rule.</Text>
         </View>
       </Pressable>
 

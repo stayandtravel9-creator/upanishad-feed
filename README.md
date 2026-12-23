@@ -123,3 +123,15 @@ The Hindi and English meanings, the word-by-word layer (especially the grammar t
 - This replaces the old practice gate (verses locked until a sitting) and the short practice cards, which are no longer shown. Question cards stay in both modes.
 - Total time sat is recorded: a full sitting adds its length, a sitting ended early adds the time actually sat. A sitting of a minute or more moves the next stop past where the reader is. The total shows on the stop card, the Meditate page and the Texts page.
 - Each text reopens at the card the reader was last on.
+
+## 0.7.0: Jyotish (career and relationships)
+
+A birth chart calculated on the phone, and readings from a rule library. Hidden from readers until the editor turns it on (Editor > Jyotish readings); in editor mode the star icon is always there.
+
+- **Chart** (`src/jyotish/astro.ts`): planet positions from the `astronomy-engine` library (MIT), sidereal zodiac with Lahiri ayanamsa, whole-sign houses from the lagna (from the Moon when the birth time is unknown), mean node for Rahu, Vimshottari mahadasha and antardasha. No AI, no network. `python3 scripts/check_chart.py` compares 300 random charts with the Swiss Ephemeris (needs `pip install pyswisseph`, used for checking only): the largest difference is under 0.01 degree.
+- **Places** (`src/jyotish/places.ts`): about 7,100 places in India from GeoNames via the `cities.json` package (CC BY 4.0), rebuilt with `scripts/build_places.py`. Births outside India enter latitude, longitude and the UTC offset by hand. Indian births use UTC+5:30, which is not right for some dates before 1947.
+- **Rules** (`src/jyotish/rules.ts`): 60 rules in six groups: the 10th lord by house, grahas in the 10th, the 7th lord by house, grahas in the 7th, and the running mahadasha for each topic. Each rule has the chart condition, what the tradition says, do, avoid, and sometimes a verse from the texts in the app on the same theme.
+- **The rules are drafts.** They were written from general knowledge of the Parashari tradition and have not been checked against the Sanskrit texts. Every rule shows "Not yet reviewed by a jyotishi" until it is marked reviewed in the editor, where each can also be corrected or hidden. Get them reviewed before charging.
+- **Wording rules** are at the top of `rules.ts`: associations, not predictions; no divorce, death or illness forecasts; steps are conduct, not rituals or gems; verses are linked by theme only.
+- **Paid**: with "Readings need a subscription" on (the default), a reader without a subscription sees the chart and which rules apply, and the Subscribe button. Server setting name: `jyotish`.
+- Birth details are stored on the phone only and are not sent to the server.

@@ -50,3 +50,4 @@ server/.env
 
 # Web build output
 dist/
+.jy/

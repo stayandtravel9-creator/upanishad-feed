@@ -6,6 +6,8 @@ import { bookOf, books } from './data/books';
 import { Bi, BookId, FeedItem, Flag, FlagReason, Lang, LangMode, MedConfig, MedPlan, Override, Overrides, PaywallConfig, PaywallItem, ReadMode, SettingKey, StopConfig, StopItem, WelcomeConfig } from './types';
 import { defaultMeditation, defaultOpening, defaultStops } from './data/meditation';
 import { defaultWelcome } from './data/welcome';
+import { defaultJyotish, JyotishConfig } from './jyotish';
+import { Birth } from './jyotish/astro';
 import { StringKey, tr } from './strings';
 
 type Persisted = {
@@ -37,6 +39,8 @@ type Persisted = {
   pushes: Partial<Record<BookId, number>>; // times in a row the stop was pushed back
   place: Partial<Record<BookId, string>>; // the card the reader was last on
   medSeconds: number; // all the time sat, ever
+  jyotish: JyotishConfig; // the Jyotish section: on or off, paid or free, and the editor's corrections
+  birth: Birth | null; // the reader's birth details; they stay on this phone
 };
 
 const KEY = 'upanishad.state.v1';
@@ -71,6 +75,8 @@ const initial: Persisted = {
   pushes: {},
   place: {},
   medSeconds: 0,
+  jyotish: defaultJyotish,
+  birth: null,
 };
 
 type Store = Persisted & {
@@ -81,6 +87,7 @@ type Store = Persisted & {
   setBook: (b: BookId) => void;
   setScenes: (on: boolean) => void;
   setSound: (on: boolean) => void;
+  setBirth: (b: Birth | null) => void;
   completeWelcome: (intent: string | null, book: BookId, mode: ReadMode) => void;
   askAgain: () => void;
   feed: (FeedItem | PaywallItem | StopItem)[]; // what this reader sees
@@ -178,6 +185,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             stops: boot.settings?.stops || s.stops,
             opening: boot.settings?.opening || s.opening,
             welcome: boot.settings?.welcome || s.welcome,
+            jyotish: boot.settings?.jyotish || s.jyotish,
             subscriber: !!ent.active,
           }));
         } catch {}
@@ -255,6 +263,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     // "Not today": read on; the next stop comes after the usual number of verses.
     skipStop: () => setState((s) => ({ ...s, stopAt: { ...s.stopAt, [s.book]: stopAt + every }, pushes: { ...s.pushes, [s.book]: 0 } })),
     setSound: (sound) => patch({ sound }),
+    setBirth: (birth) => patch({ birth }),
     completeWelcome: (intent, book, m) =>
       setState((s) => ({ ...s, opened: true, intent, book, defaultMode: m, modes: { ...s.modes, [book]: m } })),
     askAgain: () => patch({ opened: false }),

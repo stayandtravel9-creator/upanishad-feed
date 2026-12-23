@@ -11,10 +11,10 @@ import { StopCard } from '../components/StopCard';
 import { FlagSheet } from '../components/FlagSheet';
 import { EditSheet } from '../components/EditSheet';
 import { WordsSheet } from '../components/WordsSheet';
-import { BookIcon, BookmarkIcon, GearIcon, SitIcon, SoundIcon } from '../components/Icons';
+import { BookIcon, BookmarkIcon, GearIcon, SitIcon, SoundIcon, StarIcon } from '../components/Icons';
 
-export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'saved' | 'meditate' | 'texts') => void; visible: boolean }) {
-  const { feed, items, book, place, setPlace, sound, setSound, t } = useStore();
+export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'saved' | 'meditate' | 'texts' | 'jyotish') => void; visible: boolean }) {
+  const { feed, items, book, place, setPlace, sound, setSound, jyotish, editor, t } = useStore();
   const [width, setWidth] = useState(0);
   const insets = useSafeAreaInsets();
   const [height, setHeight] = useState(0);
@@ -87,6 +87,11 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
         <Pressable style={st.icon} onPress={() => setSound(!sound)} accessibilityRole="button" accessibilityLabel={sound ? t('soundOff') : t('soundOn')}>
           <SoundIcon off={!sound} color={onSaffron ? c.ink : sound ? c.text : c.muted} />
         </Pressable>
+        {(jyotish.enabled || editor) && (
+          <Pressable style={st.icon} onPress={() => onOpen('jyotish')} accessibilityRole="button" accessibilityLabel={t('jyotish')}>
+            <StarIcon color={onSaffron ? c.ink : c.text} />
+          </Pressable>
+        )}
         <Pressable style={st.icon} onPress={() => onOpen('texts')} accessibilityRole="button" accessibilityLabel={t('texts')}>
           <BookIcon color={onSaffron ? c.ink : c.text} />
         </Pressable>

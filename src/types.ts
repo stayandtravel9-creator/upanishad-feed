@@ -51,4 +51,4 @@ export type StopItem = { id: 'stop'; type: 'stop' };
 // First-time questions: each answer suggests a text and one small daily practice.
 export type WelcomeOption = { id: string; hi: string; en: string; book: BookId; daily: Bi };
 export type WelcomeConfig = { question: Bi; options: WelcomeOption[] };
-export type SettingKey = 'paywall' | 'meditation' | 'stops' | 'opening' | 'welcome';
+export type SettingKey = 'paywall' | 'meditation' | 'stops' | 'opening' | 'welcome' | 'jyotish';

@@ -15,10 +15,12 @@ import { MeditateScreen } from './src/screens/MeditateScreen';
 import { MedEditorScreen } from './src/screens/MedEditorScreen';
 import { OpeningScreen } from './src/screens/OpeningScreen';
 import { TextsScreen } from './src/screens/TextsScreen';
+import { JyotishScreen } from './src/screens/JyotishScreen';
+import { JyotishEditorScreen } from './src/screens/JyotishEditorScreen';
 import { WelcomeEditorScreen } from './src/screens/WelcomeEditorScreen';
 import { Ambience } from './src/sound';
 
-type Screen = 'feed' | 'settings' | 'saved' | 'editor' | 'meditate' | 'medEditor' | 'texts' | 'welcomeEditor';
+type Screen = 'feed' | 'settings' | 'saved' | 'editor' | 'meditate' | 'medEditor' | 'texts' | 'welcomeEditor' | 'jyotish' | 'jyotishEditor';
 
 function Root() {
   const { ready, opened, sound } = useStore();
@@ -28,7 +30,7 @@ function Root() {
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'feed') return false;
-      setScreen(screen === 'medEditor' || screen === 'welcomeEditor' ? 'editor' : screen === 'editor' ? 'settings' : 'feed');
+      setScreen(screen === 'medEditor' || screen === 'welcomeEditor' || screen === 'jyotishEditor' ? 'editor' : screen === 'editor' ? 'settings' : 'feed');
       return true;
     });
     return () => sub.remove();
@@ -46,7 +48,9 @@ function Root() {
       {screen === 'settings' && <SettingsScreen onBack={() => setScreen('feed')} onEditor={() => setScreen('editor')} />}
       {screen === 'texts' && <TextsScreen onBack={() => setScreen('feed')} />}
       {screen === 'saved' && <SavedScreen onBack={() => setScreen('feed')} />}
-      {screen === 'editor' && <EditorScreen onBack={() => setScreen('settings')} onMeditation={() => setScreen('medEditor')} onWelcome={() => setScreen('welcomeEditor')} />}
+      {screen === 'editor' && <EditorScreen onBack={() => setScreen('settings')} onMeditation={() => setScreen('medEditor')} onWelcome={() => setScreen('welcomeEditor')} onJyotish={() => setScreen('jyotishEditor')} />}
+      {screen === 'jyotish' && <JyotishScreen onBack={() => setScreen('feed')} />}
+      {screen === 'jyotishEditor' && <JyotishEditorScreen onBack={() => setScreen('editor')} />}
       {screen === 'welcomeEditor' && <WelcomeEditorScreen onBack={() => setScreen('editor')} />}
       {screen === 'medEditor' && <MedEditorScreen onBack={() => setScreen('editor')} />}
       {screen === 'meditate' && <MeditateScreen onBack={() => setScreen('feed')} />}
