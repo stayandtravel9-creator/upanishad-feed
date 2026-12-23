@@ -142,3 +142,22 @@ A birth chart calculated on the phone, and readings from a rule library. Hidden 
 - **How it works**: `c` and `tone` are refilled in place when the theme changes, and the app redraws. Style sheets must be made with `themed(() => StyleSheet.create({...}))` so they pick up the new colours. Never copy a colour out of `c` at the top level of a file.
 - **Fonts**: Eczar for titles and large numbers, Anek Devanagari for all other text (both cover Hindi and English), Tiro Devanagari Sanskrit for the verses. All three are under the SIL Open Font License. Mukta is no longer used.
 - The older `gold`, `maroon` and `night` palettes and the `EXPO_PUBLIC_PALETTE` build option are gone.
+
+## 0.9.0: New layout, and Jyotish chat sold by time
+
+**Layout**
+- A floating bottom bar with the four places: Read, Sit, Jyotish (when the section is on, or in editor mode) and You (Settings). It steps away while a sitting is running.
+- The feed header is now a pill with the text's name (opens Texts), the sound switch and Saved.
+- Texts: each text is a cover card with its scene as art (`coverOf` in `src/scenes/index.ts`) and a progress ring.
+- Sit: the total time sat is the hero, with sittings, today and day of the plan as cards and the week as seven dots.
+- Jyotish: a drawn North Indian kundli (`src/components/Kundli.tsx`), stat cards, and the mahadashas as a timeline. The table of positions sits behind "Positions".
+- The stop card: a large "Now sit." over the faded cover scene.
+
+**Ask a question (Jyotish chat)**
+- The reader buys a session by time, starts it, and asks until the clock runs out. The clock runs from the start and does not pause.
+- Sessions and prices are the editor's: Editor > Jyotish readings > "Ask a question · sessions and prices". Change the name, minutes or price, switch a session off, add or delete one. Defaults: half an hour ₹199, one hour ₹349. The server reads the price from this setting, never from the phone.
+- Server: `POST /api/jyotish/buy` (Razorpay payment link), the webhook event `payment_link.paid`, `GET /api/jyotish/sessions`, `POST /api/jyotish/start`, `POST /api/jyotish/chat`. Turn on `payment_link.paid` for the Razorpay webhook.
+- Answers: the phone sends the chart facts and the rules that apply (`src/jyotish/answer.ts`); the server's AI (Anthropic API, `ANTHROPIC_API_KEY`, optional `AI_MODEL`) may use only those, under the wording rules in `server/app.js`. The editor's key lets you test the chat without paying.
+- With no server or no AI key, the answer is built straight from the rules on the phone and is labelled as such. Questions about illness, death, the law or money get a "this needs a person" reply, not a reading.
+- The conversation is kept on the phone only.
+- Not tested against the real Razorpay or the real AI: the server test uses stand-ins for both.

@@ -48,3 +48,6 @@ export const SoundIcon = ({ size = 22, color = c.text, off }: P & { off?: boolea
 export const StarIcon = ({ size = 22, color = c.text }: P) => (
   <Svg {...base(size)}><Path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7zM18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" {...stroke(color)} /></Svg>
 );
+export const PersonIcon = ({ size = 22, color = c.text }: P) => (
+  <Svg {...base(size)}><Path d="M12 11.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM5 20c1-4 4-6 7-6s6 2 7 6" {...stroke(color)} /></Svg>
+);

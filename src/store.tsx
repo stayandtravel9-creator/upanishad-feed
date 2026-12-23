@@ -6,7 +6,7 @@ import { bookOf, books } from './data/books';
 import { Bi, BookId, FeedItem, Flag, FlagReason, Lang, LangMode, MedConfig, MedPlan, Override, Overrides, PaywallConfig, PaywallItem, ReadMode, SettingKey, StopConfig, StopItem, WelcomeConfig } from './types';
 import { defaultMeditation, defaultOpening, defaultStops } from './data/meditation';
 import { defaultWelcome } from './data/welcome';
-import { defaultJyotish, JyotishConfig } from './jyotish';
+import { defaultJyotish, fillJyotish, JyotishConfig } from './jyotish';
 import { Birth } from './jyotish/astro';
 import { StringKey, tr } from './strings';
 import { applyTheme, DEFAULT_THEME, palettes, ThemeName } from './theme';
@@ -43,7 +43,11 @@ type Persisted = {
   jyotish: JyotishConfig; // the Jyotish section: on or off, paid or free, and the editor's corrections
   birth: Birth | null; // the reader's birth details; they stay on this phone
   theme: ThemeName; // the colour theme the reader chose
+  chatUntil: number; // when the running Jyotish chat session ends (ms), 0 when none
+  chatReady: { id: string; minutes: number }[]; // paid sessions not started yet
+  chatLog: ChatLine[]; // the conversation, kept on this phone only
 };
+export type ChatLine = { role: 'user' | 'assistant'; text: string; at: number; local?: boolean };
 
 const KEY = 'upanishad.state.v1';
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -80,6 +84,9 @@ const initial: Persisted = {
   jyotish: defaultJyotish,
   birth: null,
   theme: DEFAULT_THEME,
+  chatUntil: 0,
+  chatReady: [],
+  chatLog: [],
 };
 
 type Store = Persisted & {
@@ -92,6 +99,10 @@ type Store = Persisted & {
   setSound: (on: boolean) => void;
   setBirth: (b: Birth | null) => void;
   setTheme: (name: ThemeName) => void;
+  setChat: (p: Partial<Pick<Persisted, 'chatUntil' | 'chatReady'>>) => void;
+  addChatLine: (line: ChatLine) => void;
+  clearChat: () => void;
+  progressOf: (b: BookId) => number; // 0..1, how far the reader is in a text
   completeWelcome: (intent: string | null, book: BookId, mode: ReadMode) => void;
   askAgain: () => void;
   feed: (FeedItem | PaywallItem | StopItem)[]; // what this reader sees
@@ -174,6 +185,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (loaded.mode === 'hi' || loaded.mode === 'en') loaded.lang = loaded.mode;
       if (!books.some((b) => b.id === loaded.book)) loaded.book = 'katha';
       if (!palettes[loaded.theme]) loaded.theme = DEFAULT_THEME;
+      loaded.jyotish = fillJyotish(loaded.jyotish);
       applyTheme(loaded.theme);
       if (!alive) return;
       setState(loaded);
@@ -191,7 +203,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             stops: boot.settings?.stops || s.stops,
             opening: boot.settings?.opening || s.opening,
             welcome: boot.settings?.welcome || s.welcome,
-            jyotish: boot.settings?.jyotish || s.jyotish,
+            jyotish: boot.settings?.jyotish ? fillJyotish(boot.settings.jyotish) : s.jyotish,
             subscriber: !!ent.active,
           }));
         } catch {}
@@ -270,6 +282,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     skipStop: () => setState((s) => ({ ...s, stopAt: { ...s.stopAt, [s.book]: stopAt + every }, pushes: { ...s.pushes, [s.book]: 0 } })),
     setSound: (sound) => patch({ sound }),
     setBirth: (birth) => patch({ birth }),
+    setChat: (p) => patch(p),
+    addChatLine: (line) => setState((s) => ({ ...s, chatLog: [...s.chatLog, line].slice(-60) })),
+    clearChat: () => patch({ chatLog: [] }),
+    progressOf: (b) => {
+      const bk = bookOf(b);
+      let n = 0;
+      const id = state.place[b];
+      if (!id) return 0;
+      for (const it of bk.items) {
+        if (it.type === 'verse') n += 1;
+        if (it.id === id) return n / bk.total;
+      }
+      return 0;
+    },
     setTheme: (theme) => {
       applyTheme(theme);
       patch({ theme });

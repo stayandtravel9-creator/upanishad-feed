@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useStore } from '../store';
 import { num } from '../strings';
 import { sat, sittingsLabel } from '../time';
 import { c, f, themed } from '../theme';
 import { books } from '../data/books';
+import { Stage } from '../scenes/Stage';
+import { coverOf } from '../scenes';
+import { Ring } from '../components/Ring';
 import { Page } from './Page';
 
 // Choose which text to read.
 export function TextsScreen({ onBack }: { onBack: () => void }) {
-  const { book, setBook, lang, welcome, intent, askAgain, modeOf, setReadMode, medSeconds, sittings, t } = useStore();
+  const { book, setBook, lang, welcome, intent, askAgain, modeOf, setReadMode, medSeconds, sittings, progressOf, scenes, t } = useStore();
+  const [w, setW] = useState(0);
   const mine = welcome.options.find((o) => o.id === intent);
   return (
     <Page title={t('texts')} onBack={onBack} backLabel={t('back')}>
@@ -28,12 +32,20 @@ export function TextsScreen({ onBack }: { onBack: () => void }) {
             style={[st.card, on && st.cardOn]}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
+            onLayout={(e) => setW(e.nativeEvent.layout.width)}
             onPress={() => {
               setBook(b.id);
               onBack();
             }}
           >
-            {on && <Text style={st.now}>{t('reading').toUpperCase()}</Text>}
+            <View style={st.art}>
+              {scenes && w > 0 && coverOf(b.id) && <Stage scene={coverOf(b.id)!} active={false} frozen width={w} />}
+              <View style={st.ring}>
+                <Ring value={progressOf(b.id)} label={`${num(lang, Math.round(progressOf(b.id) * 100))}%`} />
+              </View>
+            </View>
+            <View style={st.text}>
+            {on && <Text style={st.now}>{t('readingNow').toUpperCase()}</Text>}
             <Text style={st.title}>{b.title[lang]}</Text>
             <Text style={st.sub}>{b.sub[lang]}</Text>
             <Text style={st.count}>
@@ -49,6 +61,7 @@ export function TextsScreen({ onBack }: { onBack: () => void }) {
                 );
               })}
             </View>
+            </View>
           </Pressable>
         );
       })}
@@ -63,7 +76,10 @@ export function TextsScreen({ onBack }: { onBack: () => void }) {
 }
 
 const st = themed(() => StyleSheet.create({
-  card: { borderWidth: 1, borderColor: c.border, borderRadius: 18, padding: 20, marginBottom: 14, backgroundColor: c.panel },
+  card: { borderWidth: 1, borderColor: c.line, borderRadius: 24, marginBottom: 16, backgroundColor: c.panel, overflow: 'hidden' },
+  art: { height: 176, backgroundColor: c.ground, overflow: 'hidden' },
+  ring: { position: 'absolute', right: 14, top: 14, backgroundColor: c.panel, borderRadius: 31 },
+  text: { padding: 20 },
   cardOn: { borderColor: c.accent },
   now: { fontFamily: f.medium, fontSize: 13, letterSpacing: 1, color: c.accent, marginBottom: 8 },
   title: { fontFamily: f.sanskrit, fontSize: 26, lineHeight: 38, color: c.text },

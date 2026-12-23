@@ -7,6 +7,7 @@ function memoryStore() {
   const settings = {};
   const flags = [];
   const subs = {}; // by deviceId
+  const sessions = []; // timed Jyotish chat sessions
   return {
     async getOverrides() { return { ...overrides }; },
     async setOverride(id, fields) { overrides[id] = { ...overrides[id], ...fields }; },
@@ -18,6 +19,10 @@ function memoryStore() {
     async getSub(deviceId) { return subs[deviceId] || null; },
     async getSubBySubscriptionId(sid) { return Object.values(subs).find((s) => s.subscriptionId === sid) || null; },
     async saveSub(s) { subs[s.deviceId] = { ...subs[s.deviceId], ...s }; },
+    async addSession(s) { sessions.push({ ...s }); },
+    async listSessions(deviceId) { return sessions.filter((s) => s.deviceId === deviceId).map((s) => ({ ...s })); },
+    async getSessionByLink(linkId) { const s = sessions.find((x) => x.linkId === linkId); return s ? { ...s } : null; },
+    async saveSession(id, patch) { const s = sessions.find((x) => x.id === id); if (s) Object.assign(s, patch); },
   };
 }
 
@@ -33,6 +38,10 @@ async function mongoStore(uri) {
   const Sub = mongoose.model('Subscription', new mongoose.Schema({
     deviceId: { type: String, unique: true }, subscriptionId: { type: String, index: true },
     status: String, currentEnd: Number, url: String,
+  }, opts));
+  const Session = mongoose.model('JyotishSession', new mongoose.Schema({
+    id: { type: String, unique: true }, deviceId: { type: String, index: true }, packId: String, minutes: Number, price: Number,
+    linkId: { type: String, index: true }, url: String, status: String, until: Number, at: Number,
   }, opts));
   const clean = (d) => { if (!d) return null; const o = { ...d }; delete o._id; return o; };
   return {
@@ -54,6 +63,10 @@ async function mongoStore(uri) {
     async getSub(deviceId) { return clean(await Sub.findOne({ deviceId }).lean()); },
     async getSubBySubscriptionId(sid) { return clean(await Sub.findOne({ subscriptionId: sid }).lean()); },
     async saveSub(s) { await Sub.updateOne({ deviceId: s.deviceId }, { $set: s }, { upsert: true }); },
+    async addSession(s) { await Session.create(s); },
+    async listSessions(deviceId) { return (await Session.find({ deviceId }).sort({ at: -1 }).limit(50).lean()).map(clean); },
+    async getSessionByLink(linkId) { return clean(await Session.findOne({ linkId }).lean()); },
+    async saveSession(id, patch) { await Session.updateOne({ id }, { $set: patch }); },
   };
 }
 

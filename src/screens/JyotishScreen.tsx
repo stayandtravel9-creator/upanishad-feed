@@ -10,6 +10,7 @@ import { Birth, Chart, GRAHAS, makeChart, runningDasha } from '../jyotish/astro'
 import { factOf, GRAHA_NAME, houseName, NAKSHATRAS, readingsFor, SIGNS, Topic } from '../jyotish';
 import { places, placeStates } from '../jyotish/places';
 import { Btn, sheetStyles as ss } from '../components/Sheet';
+import { Kundli, SHORT } from '../components/Kundli';
 import { Page, pg } from './Page';
 
 const two = (n: number) => String(n).padStart(2, '0');
@@ -141,9 +142,11 @@ function BirthForm({ initial, onDone }: { initial: Birth | null; onDone: (b: Bir
 }
 
 // ---------- the chart and the readings ----------
-function ChartView({ chart, onEdit }: { chart: Chart; onEdit: () => void }) {
+function ChartView({ chart, onEdit, onChat }: { chart: Chart; onEdit: () => void; onChat: () => void }) {
   const { t, lang, jyotish, subscriber, editor, allItems, startSubscription } = useStore();
   const [topic, setTopic] = useState<Topic>('career');
+  const [w, setW] = useState(0);
+  const [showTable, setShowTable] = useState(false);
   const [msg, setMsg] = useState<StringKey | null>(null);
   const now = Date.now();
   const running = runningDasha(chart, now);
@@ -163,13 +166,6 @@ function ChartView({ chart, onEdit }: { chart: Chart; onEdit: () => void }) {
     }
   };
 
-  const fact = (label: string, value: string) => (
-    <View style={st.fact}>
-      <Text style={st.factLabel}>{label}</Text>
-      <Text style={st.factValue}>{value}</Text>
-    </View>
-  );
-
   return (
     <View>
       <Text style={st.birthLine}>
@@ -180,15 +176,47 @@ function ChartView({ chart, onEdit }: { chart: Chart; onEdit: () => void }) {
         <Text style={st.linkText}>{t('jyEdit')}</Text>
       </Pressable>
 
-      <Text style={pg.section}>{t('jyChart').toUpperCase()}</Text>
-      {chart.houseFrom === 'lagna' && fact(t('jyLagna'), `${SIGNS[chart.lagnaSign][lang]} ${num(lang, Math.floor(chart.lagnaDegree || 0))}°`)}
-      {fact(t('jyMoon'), SIGNS[chart.moonSign][lang])}
-      {fact(t('jyNak'), `${NAKSHATRAS[chart.nakshatra][lang]} · ${t('jyPada')} ${num(lang, chart.pada)}`)}
-      {running && fact(t('jyDasha'), `${GRAHA_NAME[running.maha.lord][lang]} · ${t('jyUntil')} ${dateText(lang, running.maha.end)}`)}
-      {running && fact(t('jyAntar'), `${GRAHA_NAME[running.antar.lord][lang]} · ${t('jyUntil')} ${dateText(lang, running.antar.end)}`)}
+      <Text style={[pg.section, { marginTop: 16 }]}>{t('jyChart').toUpperCase()}</Text>
+      <Text style={st.hero}>{chart.houseFrom === 'lagna' ? `${SIGNS[chart.lagnaSign][lang]} ${t('jyLagna')}` : `${SIGNS[chart.moonSign][lang]} · ${t('jyMoon')}`}</Text>
+      <View style={{ alignItems: 'center', marginTop: 12 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+        {w > 0 && <Kundli chart={chart} lang={lang} size={Math.min(w, 360)} />}
+      </View>
       {chart.houseFrom === 'moon' && <Text style={st.note}>{t('jyFromMoon')}</Text>}
+      <View style={st.stats}>
+        <View style={st.stat}>
+          <Text style={st.statLabel}>{t('jyMoon').toUpperCase()}</Text>
+          <Text style={st.statValue}>{SIGNS[chart.moonSign][lang]}</Text>
+        </View>
+        <View style={st.stat}>
+          <Text style={st.statLabel}>{t('jyNak').toUpperCase()}</Text>
+          <Text style={st.statValue}>{NAKSHATRAS[chart.nakshatra][lang]}</Text>
+        </View>
+      </View>
 
-      <View style={st.table}>
+      {running && (
+        <>
+          <Text style={[st.statLabel, { marginTop: 22 }]}>
+            {t('jyDasha').toUpperCase()} · {GRAHA_NAME[running.maha.lord][lang].toUpperCase()} · {t('jyUntil').toUpperCase()} {dateText(lang, running.maha.end)}
+          </Text>
+          <View style={st.timeline}>
+            {chart.dashas.map((d) => (
+              <View key={d.lord} style={{ flex: d.end - d.start, backgroundColor: d.lord === running.maha.lord ? c.accent : now > d.end ? c.border : c.line, marginRight: 2 }} />
+            ))}
+          </View>
+          <View style={st.timelineNames}>
+            {chart.dashas.map((d) => (
+              <Text key={d.lord} style={[st.timelineName, { flex: d.end - d.start }, d.lord === running.maha.lord && { color: c.accent, flexBasis: 34, flexShrink: 0 }]} numberOfLines={1}>{d.lord === running.maha.lord ? GRAHA_NAME[d.lord][lang] : SHORT[d.lord][lang]}</Text>
+            ))}
+          </View>
+          <Text style={st.note}>{t('jyAntar')}: {GRAHA_NAME[running.antar.lord][lang]} · {t('jyUntil')} {dateText(lang, running.antar.end)}</Text>
+        </>
+      )}
+
+      <Pressable style={st.link} onPress={() => setShowTable(!showTable)} accessibilityRole="button" accessibilityState={{ expanded: showTable }}>
+        <Text style={st.linkText}>{t('positions')} {showTable ? '−' : '+'}</Text>
+      </Pressable>
+      {showTable && (
+      <View style={[st.table, { marginTop: 2 }]}>
         {GRAHAS.map((g) => {
           const p = chart.placements[g];
           return (
@@ -202,6 +230,17 @@ function ChartView({ chart, onEdit }: { chart: Chart; onEdit: () => void }) {
           );
         })}
       </View>
+      )}
+
+      {jyotish.chat && (
+        <Pressable style={st.ask} onPress={onChat} accessibilityRole="button">
+          <View style={{ flex: 1 }}>
+            <Text style={st.askTitle}>{t('jyAsk')}</Text>
+            <Text style={st.askSub}>{t('jyAskSub')}</Text>
+          </View>
+          <Text style={st.askArrow}>›</Text>
+        </Pressable>
+      )}
 
       <View style={st.tabs} accessibilityRole="tablist">
         {(['career', 'relationship'] as Topic[]).map((x) => (
@@ -266,12 +305,12 @@ function ChartView({ chart, onEdit }: { chart: Chart; onEdit: () => void }) {
   );
 }
 
-export function JyotishScreen({ onBack }: { onBack: () => void }) {
+export function JyotishScreen({ onChat }: { onChat: () => void }) {
   const { birth, setBirth, t } = useStore();
   const [editing, setEditing] = useState(!birth);
   const chart = useMemo(() => (birth ? makeChart(birth) : null), [birth]);
   return (
-    <Page title={t('jyotish')} onBack={editing && birth ? () => setEditing(false) : onBack} backLabel={t('back')}>
+    <Page title={t('jyotish')} onBack={editing && birth ? () => setEditing(false) : undefined} backLabel={t('back')} tab>
       {editing || !chart ? (
         <BirthForm
           initial={birth}
@@ -281,7 +320,7 @@ export function JyotishScreen({ onBack }: { onBack: () => void }) {
           }}
         />
       ) : (
-        <ChartView chart={chart} onEdit={() => setEditing(true)} />
+        <ChartView chart={chart} onEdit={() => setEditing(true)} onChat={onChat} />
       )}
     </Page>
   );
@@ -299,6 +338,18 @@ const st = themed(() => StyleSheet.create({
   birthLine: { fontFamily: f.regular, fontSize: 16, lineHeight: 24, color: c.soft },
   link: { height: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   linkText: { fontFamily: f.medium, fontSize: 15, color: c.accent },
+  hero: { fontFamily: f.display, fontSize: 34, lineHeight: 46, color: c.text },
+  stats: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  stat: { flex: 1, backgroundColor: c.panel, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16 },
+  statLabel: { fontFamily: f.medium, fontSize: 11.5, letterSpacing: 1, color: c.muted },
+  statValue: { fontFamily: f.semi, fontSize: 21, lineHeight: 30, color: c.text, marginTop: 2 },
+  timeline: { flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', marginTop: 10 },
+  timelineNames: { flexDirection: 'row', marginTop: 6 },
+  timelineName: { fontFamily: f.regular, fontSize: 10.5, color: c.muted, marginRight: 2 },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.accent, borderRadius: 24, padding: 20, marginTop: 18 },
+  askTitle: { fontFamily: f.display, fontSize: 24, lineHeight: 34, color: c.ink },
+  askSub: { fontFamily: f.regular, fontSize: 14.5, lineHeight: 21, color: c.inkSoft, marginTop: 2 },
+  askArrow: { fontFamily: f.regular, fontSize: 30, color: c.ink },
   fact: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.line },
   factLabel: { fontFamily: f.regular, fontSize: 15, color: c.muted },
   factValue: { fontFamily: f.medium, fontSize: 16, color: c.text, flexShrink: 1, textAlign: 'right' },

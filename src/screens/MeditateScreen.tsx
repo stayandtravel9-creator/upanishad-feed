@@ -5,7 +5,6 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
 import { num } from '../strings';
-import { sat, sittingsLabel } from '../time';
 import { c, f, themed } from '../theme';
 import { MedLevel } from '../types';
 import { cancelAlarm, prepareRing, remindersSupported, scheduleEndAlarm, setDailyReminders, startRing, stopRing } from '../notify';
@@ -15,6 +14,14 @@ import { Page, pg } from './Page';
 const R = 104;
 const LEN = 2 * Math.PI * R;
 const dayKey = (ms: number) => new Date(ms).toDateString();
+const WEEK_EN = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const WEEK_HI = ['सो', 'मं', 'बु', 'गु', 'शु', 'श', 'र'];
+// The seven days of this week, Monday first.
+const weekDays = () => {
+  const now = new Date();
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i).getTime());
+};
 const pad = (n: number) => String(n).padStart(2, '0');
 const defaultTimes = (n: number) => (n <= 1 ? ['06:30'] : ['06:30', '21:00', '13:00'].slice(0, n).sort());
 
@@ -40,7 +47,7 @@ function TimeRow({ value, onChange, lang }: { value: string; onChange: (v: strin
   );
 }
 
-export function MeditateScreen({ onBack }: { onBack: () => void }) {
+export function MeditateScreen({ onRunning }: { onRunning: (running: boolean) => void }) {
   const { meditation, plan, lang, startPlan, setPlanTimes, clearPlan, recordSitting, medSeconds, sittings, t } = useStore();
   const insets = useSafeAreaInsets();
   const pick = (b: { hi: string; en: string }) => (lang === 'hi' ? b.hi : b.en);
@@ -57,6 +64,11 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
   const [left, setLeft] = useState(0);
   const [ringing, setRinging] = useState(false);
   const alarmId = useRef<string | null>(null);
+  // Tell the app when a sitting is running, so the bottom bar steps away.
+  useEffect(() => {
+    onRunning(endAt !== null);
+    return () => onRunning(false);
+  }, [endAt, onRunning]);
   const startedAt = useRef(0);
   const planned = useRef(0);
 
@@ -158,10 +170,40 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
     const finished = dayNo > level.days;
     const instruction = reason.days[Math.min(dayNo, reason.days.length) - 1];
     return (
-      <Page title={t('meditate')} onBack={onBack} backLabel={t('back')}>
-        <Text style={st.day}>{t('day')} {num(lang, Math.min(dayNo, level.days))} <Text style={st.dayOf}>/ {num(lang, level.days)}</Text></Text>
-        <Text style={pg.rowSub}>{pick(reason)} · {t('sittingsToday')}: {num(lang, satToday)} / {num(lang, level.timesPerDay)}</Text>
-        <Text style={[pg.rowSub, { marginTop: 4 }]}>{t('timeSat')}: {sat(lang, medSeconds)} · {sittingsLabel(lang, sittings)}</Text>
+      <Page title={t('meditate')} tab>
+        <Text style={st.heroLabel}>{t('timeSat').toUpperCase()}</Text>
+        <View style={st.heroRow}>
+          <Text style={st.hero}>{num(lang, Math.floor(medSeconds / 3600))}</Text>
+          <Text style={st.unit}>{t('hoursShort')}</Text>
+          <Text style={[st.hero, { marginLeft: 14 }]}>{num(lang, Math.floor((medSeconds % 3600) / 60))}</Text>
+          <Text style={st.unit}>{t('minShort')}</Text>
+        </View>
+        <View style={st.stats}>
+          <View style={st.stat}>
+            <Text style={st.statLabel}>{t('sittingsWord').toUpperCase()}</Text>
+            <Text style={st.statValue}>{num(lang, sittings)}</Text>
+          </View>
+          <View style={st.stat}>
+            <Text style={st.statLabel}>{t('todayWord').toUpperCase()}</Text>
+            <Text style={st.statValue}>{num(lang, satToday)} <Text style={st.statSmall}>/ {num(lang, level.timesPerDay)} · {num(lang, level.minutes)} {t('minShort')}</Text></Text>
+          </View>
+          <View style={st.stat}>
+            <Text style={st.statLabel}>{t('day').toUpperCase()}</Text>
+            <Text style={st.statValue}>{num(lang, Math.min(dayNo, level.days))} <Text style={st.statSmall}>/ {num(lang, level.days)}</Text></Text>
+          </View>
+        </View>
+        <Text style={[st.heroLabel, { color: c.muted, marginTop: 26 }]}>{t('thisWeek').toUpperCase()}</Text>
+        <View style={st.week}>
+          {weekDays().map((d, i) => {
+            const done = days.includes(dayKey(d));
+            return (
+              <View key={i} style={[st.dayDot, done && st.dayDotOn]}>
+                <Text style={[st.dayDotText, done && { color: c.ink }]}>{(lang === 'hi' ? WEEK_HI : WEEK_EN)[i]}</Text>
+              </View>
+            );
+          })}
+        </View>
+        <Text style={[pg.rowSub, { marginTop: 14 }]}>{pick(reason)}</Text>
         {finished && <Text style={[st.body, { color: c.accent, marginTop: 14 }]}>{t('planDone')}</Text>}
 
         <Text style={pg.section}>{t('todayInstruction').toUpperCase()}</Text>
@@ -223,7 +265,7 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
   // ---------- no plan yet: reason -> experience -> plan and times ----------
   const chosenLevel = meditation.levels.find((l) => l.id === levelId) || null;
   return (
-    <Page title={t('meditate')} onBack={step === 0 ? onBack : () => setStep(step - 1)} backLabel={t('back')}>
+    <Page title={t('meditate')} onBack={step === 0 ? undefined : () => setStep(step - 1)} backLabel={t('back')} tab>
       {step === 0 && (
         <>
           <Text style={st.intro}>{pick(meditation.intro)}</Text>
@@ -289,6 +331,19 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
 }
 
 const st = themed(() => StyleSheet.create({
+  heroLabel: { fontFamily: f.medium, fontSize: 12.5, letterSpacing: 1.2, color: c.accent },
+  heroRow: { flexDirection: 'row', alignItems: 'baseline', marginTop: 6 },
+  hero: { fontFamily: f.display, fontSize: 88, lineHeight: 104, color: c.text },
+  unit: { fontFamily: f.regular, fontSize: 20, color: c.muted, marginLeft: 6 },
+  stats: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  stat: { flex: 1, backgroundColor: c.panel, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 14 },
+  statLabel: { fontFamily: f.medium, fontSize: 11.5, letterSpacing: 1, color: c.muted },
+  statValue: { fontFamily: f.semi, fontSize: 24, lineHeight: 32, color: c.text, marginTop: 2 },
+  statSmall: { fontFamily: f.regular, fontSize: 13, color: c.muted },
+  week: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 },
+  dayDot: { width: 38, height: 38, borderRadius: 19, borderWidth: 1.5, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
+  dayDotOn: { backgroundColor: c.accent, borderColor: c.accent },
+  dayDotText: { fontFamily: f.medium, fontSize: 12.5, color: c.muted },
   intro: { fontFamily: f.regular, fontSize: 20, lineHeight: 32, color: c.text },
   body: { fontFamily: f.regular, fontSize: 17, lineHeight: 27, color: c.soft },
   plan: { fontFamily: f.semi, fontSize: 24, lineHeight: 36, color: c.text },

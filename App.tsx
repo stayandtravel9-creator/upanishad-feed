@@ -19,19 +19,26 @@ import { TextsScreen } from './src/screens/TextsScreen';
 import { JyotishScreen } from './src/screens/JyotishScreen';
 import { JyotishEditorScreen } from './src/screens/JyotishEditorScreen';
 import { WelcomeEditorScreen } from './src/screens/WelcomeEditorScreen';
+import { JyotishChatScreen } from './src/screens/JyotishChatScreen';
+import { BottomBar, Tab } from './src/components/BottomBar';
 import { Ambience } from './src/sound';
 
-type Screen = 'feed' | 'settings' | 'saved' | 'editor' | 'meditate' | 'medEditor' | 'texts' | 'welcomeEditor' | 'jyotish' | 'jyotishEditor';
+type Screen = Tab | 'saved' | 'editor' | 'medEditor' | 'texts' | 'welcomeEditor' | 'jyotishEditor' | 'jyotishChat';
+const TABS: Screen[] = ['feed', 'meditate', 'jyotish', 'settings'];
+// Where the back button leads from each screen that is not a tab.
+const PARENT: Partial<Record<Screen, Screen>> = { saved: 'feed', texts: 'feed', editor: 'settings', medEditor: 'editor', welcomeEditor: 'editor', jyotishEditor: 'editor', jyotishChat: 'jyotish' };
 
 function Root() {
   const { ready, opened, sound, theme } = useStore();
   const [screen, setScreen] = useState<Screen>('feed');
+  const [sitting, setSitting] = useState(false); // a sitting is running: the bar steps away
+  const back = () => setScreen(PARENT[screen] || 'feed');
 
   // Android back button: one level up each time, then leave the app.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'feed') return false;
-      setScreen(screen === 'medEditor' || screen === 'welcomeEditor' || screen === 'jyotishEditor' ? 'editor' : screen === 'editor' ? 'settings' : 'feed');
+      setScreen(PARENT[screen] || 'feed');
       return true;
     });
     return () => sub.remove();
@@ -40,6 +47,7 @@ function Root() {
   if (!ready) return <View style={{ flex: 1, backgroundColor: c.ground }} />;
   if (!opened) return <OpeningScreen key={theme} />;
   const playing = sound && screen !== 'meditate';
+  const isTab = TABS.includes(screen);
 
   return (
     <View key={theme} style={{ flex: 1, backgroundColor: c.ground }}>
@@ -47,15 +55,17 @@ function Root() {
       <Ambience on={playing} />
       {/* The feed stays mounted so the reader returns to the same verse. */}
       <FeedScreen onOpen={setScreen} visible={screen === 'feed'} />
-      {screen === 'settings' && <SettingsScreen onBack={() => setScreen('feed')} onEditor={() => setScreen('editor')} />}
-      {screen === 'texts' && <TextsScreen onBack={() => setScreen('feed')} />}
-      {screen === 'saved' && <SavedScreen onBack={() => setScreen('feed')} />}
-      {screen === 'editor' && <EditorScreen onBack={() => setScreen('settings')} onMeditation={() => setScreen('medEditor')} onWelcome={() => setScreen('welcomeEditor')} onJyotish={() => setScreen('jyotishEditor')} />}
-      {screen === 'jyotish' && <JyotishScreen onBack={() => setScreen('feed')} />}
-      {screen === 'jyotishEditor' && <JyotishEditorScreen onBack={() => setScreen('editor')} />}
-      {screen === 'welcomeEditor' && <WelcomeEditorScreen onBack={() => setScreen('editor')} />}
-      {screen === 'medEditor' && <MedEditorScreen onBack={() => setScreen('editor')} />}
-      {screen === 'meditate' && <MeditateScreen onBack={() => setScreen('feed')} />}
+      {screen === 'settings' && <SettingsScreen onEditor={() => setScreen('editor')} onSaved={() => setScreen('saved')} />}
+      {screen === 'texts' && <TextsScreen onBack={back} />}
+      {screen === 'saved' && <SavedScreen onBack={back} />}
+      {screen === 'editor' && <EditorScreen onBack={back} onMeditation={() => setScreen('medEditor')} onWelcome={() => setScreen('welcomeEditor')} onJyotish={() => setScreen('jyotishEditor')} />}
+      {screen === 'jyotish' && <JyotishScreen onChat={() => setScreen('jyotishChat')} />}
+      {screen === 'jyotishChat' && <JyotishChatScreen onBack={back} />}
+      {screen === 'jyotishEditor' && <JyotishEditorScreen onBack={back} />}
+      {screen === 'welcomeEditor' && <WelcomeEditorScreen onBack={back} />}
+      {screen === 'medEditor' && <MedEditorScreen onBack={back} />}
+      {screen === 'meditate' && <MeditateScreen onRunning={setSitting} />}
+      {isTab && !(screen === 'meditate' && sitting) && <BottomBar current={screen as Tab} onTab={setScreen} />}
     </View>
   );
 }

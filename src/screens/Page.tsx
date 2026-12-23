@@ -3,19 +3,26 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { c, f, themed } from '../theme';
 import { BackIcon } from '../components/Icons';
+import { BAR_SPACE } from '../components/BottomBar';
 
-// Shared frame for Settings, Saved and Editor.
-export function Page({ title, onBack, backLabel, children }: { title: string; onBack: () => void; backLabel: string; children: React.ReactNode }) {
+// Shared frame for every screen except the feed. A `tab` screen is one of the four places
+// in the bottom bar: it has no back arrow unless `onBack` is given, a larger title, and
+// leaves room for the bar.
+export function Page({ title, onBack, backLabel, tab, children }: { title: string; onBack?: () => void; backLabel?: string; tab?: boolean; children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[st.wrap, { paddingTop: insets.top + 8 }]}>
       <View style={st.head}>
-        <Pressable style={st.back} onPress={onBack} accessibilityRole="button" accessibilityLabel={backLabel}>
-          <BackIcon />
-        </Pressable>
-        <Text style={st.title}>{title}</Text>
+        {onBack ? (
+          <Pressable style={st.back} onPress={onBack} accessibilityRole="button" accessibilityLabel={backLabel}>
+            <BackIcon />
+          </Pressable>
+        ) : (
+          <View style={{ width: 14 }} />
+        )}
+        <Text style={[st.title, tab && !onBack && st.tabTitle]}>{title}</Text>
       </View>
-      <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: insets.bottom + 40 + (tab ? BAR_SPACE : 0) }} keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
     </View>
@@ -38,4 +45,5 @@ const st = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10 },
   back: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: f.display, fontSize: 22, color: c.text, marginLeft: 4 },
+  tabTitle: { fontSize: 32, lineHeight: 48, marginLeft: 10 },
 }));

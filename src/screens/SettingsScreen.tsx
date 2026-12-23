@@ -13,7 +13,7 @@ const modes: { key: LangMode; title: StringKey; sub: StringKey }[] = [
   { key: 'switch', title: 'langSwitch', sub: 'langSwitchSub' },
 ];
 
-export function SettingsScreen({ onBack, onEditor }: { onBack: () => void; onEditor: () => void }) {
+export function SettingsScreen({ onEditor, onSaved }: { onEditor: () => void; onSaved: () => void }) {
   const { mode, setMode, paywall, subscriber, editor, unlockEditor, showTranslit, setTranslit, scenes, setScenes, sound, setSound, t, lang, theme, setTheme } = useStore();
   const [asking, setAsking] = useState(false);
   const [key, setKey] = useState('');
@@ -32,8 +32,13 @@ export function SettingsScreen({ onBack, onEditor }: { onBack: () => void; onEdi
   };
 
   return (
-    <Page title={t('settings')} onBack={onBack} backLabel={t('back')}>
-      <Text style={[pg.section, { marginTop: 4 }]}>{t('themeTitle').toUpperCase()}</Text>
+    <Page title={t('settings')} tab>
+      <Pressable style={pg.row} onPress={onSaved} accessibilityRole="button">
+        <Text style={[pg.rowTitle, { flex: 1 }]}>{t('savedTitle')}</Text>
+        <Text style={{ color: c.muted, fontSize: 20 }}>›</Text>
+      </Pressable>
+
+      <Text style={pg.section}>{t('themeTitle').toUpperCase()}</Text>
       <View style={st.themes} accessibilityRole="radiogroup">
         {themeNames.map((name) => {
           const p = palettes[name];

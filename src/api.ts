@@ -9,9 +9,11 @@ export type RemoteSettings = { paywall?: PaywallConfig; meditation?: MedConfig; 
 export const online = config.apiUrl.trim().length > 0;
 const base = config.apiUrl.replace(/\/+$/, '');
 
-async function call<T>(path: string, init: RequestInit = {}, adminKey?: string): Promise<T> {
+export type ChatStatus = { until: number; ready: { id: string; minutes: number }[] };
+
+async function call<T>(path: string, init: RequestInit = {}, adminKey?: string, timeoutMs = 12000): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(base + path, {
       ...init,
@@ -43,6 +45,12 @@ export const api = {
     call<{ ok: boolean }>('/api/flags/' + encodeURIComponent(id) + '/resolve', { method: 'POST' }, key),
   createSubscription: (deviceId: string) =>
     call<{ url: string }>('/api/subscriptions', { method: 'POST', body: JSON.stringify({ deviceId }) }),
+  // Jyotish chat sessions, sold by time.
+  jyBuy: (deviceId: string, packId: string) => call<{ url: string }>('/api/jyotish/buy', { method: 'POST', body: JSON.stringify({ deviceId, packId }) }),
+  jySessions: (deviceId: string) => call<ChatStatus>('/api/jyotish/sessions?deviceId=' + encodeURIComponent(deviceId)),
+  jyStart: (deviceId: string, sessionId: string) => call<ChatStatus>('/api/jyotish/start', { method: 'POST', body: JSON.stringify({ deviceId, sessionId }) }),
+  jyChat: (body: { deviceId: string; question: string; lang: string; context: string; history: { role: string; text: string }[] }, adminKey?: string) =>
+    call<{ answer: string; until: number }>('/api/jyotish/chat', { method: 'POST', body: JSON.stringify(body) }, adminKey, 45000),
   entitlement: (deviceId: string) =>
     call<{ active: boolean }>('/api/entitlement?deviceId=' + encodeURIComponent(deviceId)),
 };

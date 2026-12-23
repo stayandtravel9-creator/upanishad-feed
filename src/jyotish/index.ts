@@ -9,8 +9,18 @@ export type JyotishConfig = {
   enabled: boolean; // shown to readers (the editor always sees it)
   paid: boolean; // readings need a subscription; the chart itself stays free
   edits: Record<string, RuleEdit>; // the editor's corrections and review marks, by rule id
+  chat: boolean; // "Ask a question": a timed chat about the chart
+  packs: Pack[]; // what a chat session costs; the editor sets minutes and price
 };
-export const defaultJyotish: JyotishConfig = { enabled: false, paid: true, edits: {} };
+// A chat session the reader can buy: so many minutes for so many rupees.
+export type Pack = { id: string; minutes: number; price: number; hi: string; en: string; on: boolean };
+export const defaultPacks: Pack[] = [
+  { id: 'half', minutes: 30, price: 199, hi: 'आधा घंटा', en: 'Half an hour', on: true },
+  { id: 'hour', minutes: 60, price: 349, hi: 'एक घंटा', en: 'One hour', on: true },
+];
+export const defaultJyotish: JyotishConfig = { enabled: false, paid: true, edits: {}, chat: true, packs: defaultPacks };
+// Settings saved by an older version have no packs: fill the gaps.
+export const fillJyotish = (j: Partial<JyotishConfig> | undefined): JyotishConfig => ({ ...defaultJyotish, ...(j || {}) });
 
 export const SIGNS: Bi[] = [
   { hi: 'मेष', en: 'Aries' }, { hi: 'वृषभ', en: 'Taurus' }, { hi: 'मिथुन', en: 'Gemini' }, { hi: 'कर्क', en: 'Cancer' },

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useStore } from '../store';
 import { c, f, themed } from '../theme';
-import { groups, rules, RuleEdit, withEdit } from '../jyotish';
+import { groups, Pack, rules, RuleEdit, withEdit } from '../jyotish';
 import { Btn, Sheet, sheetStyles as ss } from '../components/Sheet';
 import { Page, pg } from './Page';
 
@@ -12,6 +12,12 @@ const FIELDS: { key: Field; label: string }[] = [
   { key: 'do', label: 'Do' },
   { key: 'avoid', label: 'Avoid' },
 ];
+
+// One editable value: typed freely, saved when the editor leaves the field.
+function Field({ value, label, numeric, onCommit }: { value: string; label: string; numeric?: boolean; onCommit: (v: string) => void }) {
+  const [text, setText] = useState(value);
+  return <TextInput style={[ss.input, st.field]} value={text} onChangeText={setText} onBlur={() => onCommit(text.trim())} keyboardType={numeric ? 'number-pad' : 'default'} accessibilityLabel={label} />;
+}
 
 // The Jyotish section: turn it on for readers, make readings paid or free, and correct,
 // review or hide each rule. A rule shows "not yet reviewed" to readers until it is marked here.
@@ -54,6 +60,52 @@ export function JyotishEditorScreen({ onBack }: { onBack: () => void }) {
         </View>
         <Switch value={jyotish.paid} onValueChange={(v) => setSetting('jyotish', { ...jyotish, paid: v })} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.text} accessibilityLabel="Readings need a subscription" />
       </View>
+
+      <Text style={pg.section}>ASK A QUESTION · SESSIONS AND PRICES</Text>
+      <View style={pg.row}>
+        <View style={{ flex: 1 }}>
+          <Text style={pg.rowTitle}>Offer "Ask a question"</Text>
+          <Text style={pg.rowSub}>A chat about the reader's chart, sold by time. Change a price here and the next purchase uses it.</Text>
+        </View>
+        <Switch value={jyotish.chat} onValueChange={(v) => setSetting('jyotish', { ...jyotish, chat: v })} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.text} accessibilityLabel="Offer Ask a question" />
+      </View>
+      {jyotish.packs.map((p) => {
+        const set = (patch: Partial<Pack>) => setSetting('jyotish', { ...jyotish, packs: jyotish.packs.map((x) => (x.id === p.id ? { ...x, ...patch } : x)) });
+        return (
+          <View key={p.id} style={[pg.row, { flexDirection: 'column', alignItems: 'stretch', gap: 8 }, !p.on && { opacity: 0.55 }]}>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={ss.label}>Name · English</Text>
+                <Field value={p.en} label={`${p.id} name English`} onCommit={(v) => v && set({ en: v })} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={ss.label}>Name · हिंदी</Text>
+                <Field value={p.hi} label={`${p.id} name Hindi`} onCommit={(v) => v && set({ hi: v })} />
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={ss.label}>Minutes</Text>
+                <Field value={String(p.minutes)} label={`${p.id} minutes`} numeric onCommit={(v) => { const n = parseInt(v, 10); if (n >= 5 && n <= 600) set({ minutes: n }); }} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={ss.label}>Price in ₹</Text>
+                <Field value={String(p.price)} label={`${p.id} price`} numeric onCommit={(v) => { const n = parseInt(v, 10); if (n >= 1 && n <= 100000) set({ price: n }); }} />
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
+              <Text style={pg.rowSub}>{p.on ? `On sale: ${p.minutes} minutes for ₹${p.price}` : 'Not on sale'}</Text>
+              <Switch value={p.on} onValueChange={(v) => set({ on: v })} trackColor={{ true: c.accent, false: c.border }} thumbColor={c.text} accessibilityLabel={`${p.id} on sale`} />
+            </View>
+            {jyotish.packs.length > 1 && (
+              <Pressable onPress={() => setSetting('jyotish', { ...jyotish, packs: jyotish.packs.filter((x) => x.id !== p.id) })} accessibilityRole="button" style={{ height: 40, justifyContent: 'center', alignSelf: 'flex-start' }}>
+                <Text style={{ fontFamily: f.medium, fontSize: 14, color: c.danger }}>Delete this session</Text>
+              </Pressable>
+            )}
+          </View>
+        );
+      })}
+      <Btn label="Add a session" kind="ghost" onPress={() => setSetting('jyotish', { ...jyotish, packs: [...jyotish.packs, { id: 'p' + Date.now().toString(36), minutes: 15, price: 99, hi: 'नया सत्र', en: 'New session', on: false }] })} />
 
       {groups.map((g) => (
         <View key={g.id}>
@@ -116,4 +168,5 @@ export function JyotishEditorScreen({ onBack }: { onBack: () => void }) {
 
 const st = themed(() => StyleSheet.create({
   badge: { fontFamily: f.medium, fontSize: 13, color: c.muted },
+  field: { minHeight: 50, paddingVertical: 10 },
 }));

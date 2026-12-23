@@ -106,17 +106,22 @@ function ActorView({ a, s, active, still }: { a: Actor; s: number; active: boole
   );
 }
 
-export function Stage({ scene, active, dim, width }: { scene: SceneSpec; active: boolean; dim?: number; width: number }) {
-  const [still, setStill] = useState(false);
+// `lift` raises the stage above the bottom bar and fills the gap with ground colour.
+// `frozen` shows the finished picture with no movement (used for covers).
+export function Stage({ scene, active, dim, width, lift = 0, frozen = false }: { scene: SceneSpec; active: boolean; dim?: number; width: number; lift?: number; frozen?: boolean }) {
+  const [still, setStill] = useState(frozen);
   useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {});
-  }, []);
+    if (!frozen) AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {});
+  }, [frozen]);
   const s = width / STAGE_W;
   return (
-    <View style={[st.stage, { height: STAGE_H * s, opacity: dim ?? 1 }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={[st.stage, { height: STAGE_H * s + lift, opacity: dim ?? 1 }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {lift > 0 && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: lift + 2, backgroundColor: tone.floor }} />}
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: lift, height: STAGE_H * s }}>
       {scene.actors.map((a) => (
         <ActorView key={scene.id + a.key} a={a} s={s} active={active} still={still} />
       ))}
+      </View>
     </View>
   );
 }
