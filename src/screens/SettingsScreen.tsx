@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useStore } from '../store';
 import { LangMode } from '../types';
 import { StringKey } from '../strings';
-import { c } from '../theme';
+import { c, f, palettes, themed, themeLabels, themeNames } from '../theme';
 import { Btn, Sheet, sheetStyles as ss } from '../components/Sheet';
 import { Page, pg } from './Page';
 
@@ -14,7 +14,7 @@ const modes: { key: LangMode; title: StringKey; sub: StringKey }[] = [
 ];
 
 export function SettingsScreen({ onBack, onEditor }: { onBack: () => void; onEditor: () => void }) {
-  const { mode, setMode, paywall, subscriber, editor, unlockEditor, showTranslit, setTranslit, scenes, setScenes, sound, setSound, t } = useStore();
+  const { mode, setMode, paywall, subscriber, editor, unlockEditor, showTranslit, setTranslit, scenes, setScenes, sound, setSound, t, lang, theme, setTheme } = useStore();
   const [asking, setAsking] = useState(false);
   const [key, setKey] = useState('');
   const [wrong, setWrong] = useState(false);
@@ -33,7 +33,25 @@ export function SettingsScreen({ onBack, onEditor }: { onBack: () => void; onEdi
 
   return (
     <Page title={t('settings')} onBack={onBack} backLabel={t('back')}>
-      <Text style={[pg.section, { marginTop: 4 }]}>{t('language').toUpperCase()}</Text>
+      <Text style={[pg.section, { marginTop: 4 }]}>{t('themeTitle').toUpperCase()}</Text>
+      <View style={st.themes} accessibilityRole="radiogroup">
+        {themeNames.map((name) => {
+          const p = palettes[name];
+          const on = theme === name;
+          return (
+            <Pressable key={name} style={[st.theme, { backgroundColor: p.ground, borderColor: on ? c.accent : p.border }, on && { borderWidth: 2.5 }]} onPress={() => setTheme(name)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={themeLabels[name].en}>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                <View style={[st.swatch, { backgroundColor: p.accent }]} />
+                <View style={[st.swatch, { backgroundColor: p.panel, borderWidth: 1, borderColor: p.border }]} />
+                <View style={[st.swatch, { backgroundColor: p.text }]} />
+              </View>
+              <Text style={[st.themeName, { color: p.text }]}>{themeLabels[name][lang]}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Text style={pg.section}>{t('language').toUpperCase()}</Text>
       <View accessibilityRole="radiogroup">
         {modes.map((m) => {
           const on = mode === m.key;
@@ -142,3 +160,10 @@ export function SettingsScreen({ onBack, onEditor }: { onBack: () => void; onEdi
     </Page>
   );
 }
+
+const st = themed(() => StyleSheet.create({
+  themes: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  theme: { flexBasis: '47%', flexGrow: 1, borderRadius: 18, borderWidth: 1, padding: 14, minHeight: 86, justifyContent: 'space-between' },
+  swatch: { width: 22, height: 22, borderRadius: 11 },
+  themeName: { fontFamily: f.medium, fontSize: 15.5, marginTop: 12 },
+}));

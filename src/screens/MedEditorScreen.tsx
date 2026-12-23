@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useStore } from '../store';
 import { Bi, MedConfig, MedLevel, MedReason } from '../types';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { Btn, Sheet, sheetStyles as ss } from '../components/Sheet';
 import { Page, pg } from './Page';
 
@@ -152,7 +152,7 @@ export function MedEditorScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   rowLabel: { fontFamily: f.medium, fontSize: 13, color: c.muted },
   preview: { fontFamily: f.regular, fontSize: 15, lineHeight: 23, color: c.soft },
   link: { height: 44, justifyContent: 'center', paddingRight: 14 },
@@ -160,5 +160,5 @@ const st = StyleSheet.create({
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52 },
   step: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
   stepText: { fontFamily: f.semi, fontSize: 22, color: c.text, lineHeight: 26 },
-});
+}));
 export const medStyles = st;

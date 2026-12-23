@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
-import { c } from '../theme';
+import { c, themed } from '../theme';
 
 // The background of a verse card: slow rings that spread outward like a ripple
 // on still water. One full ripple takes 14 seconds, so it is felt more than seen.
@@ -50,7 +50,7 @@ export function LivingRings({ active }: { active: boolean }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   wrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   ring: { position: 'absolute', width: SIZE, height: SIZE, borderRadius: SIZE / 2, borderWidth: 1, borderColor: c.accent },
-});
+}));

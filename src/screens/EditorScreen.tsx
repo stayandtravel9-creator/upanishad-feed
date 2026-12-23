@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-nati
 import { useStore } from '../store';
 import { online } from '../api';
 import { Flag } from '../types';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { Btn, sheetStyles as ss } from '../components/Sheet';
 import { Page, pg } from './Page';
 
@@ -121,9 +121,9 @@ export function EditorScreen({ onBack, onMeditation, onWelcome, onJyotish }: { o
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   step: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
   stepText: { fontFamily: f.semi, fontSize: 22, color: c.text, lineHeight: 26 },
   resolve: { alignSelf: 'flex-start', height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: c.accent, justifyContent: 'center', marginTop: 4 },
   resolveText: { fontFamily: f.medium, fontSize: 15, color: c.accent },
-});
+}));

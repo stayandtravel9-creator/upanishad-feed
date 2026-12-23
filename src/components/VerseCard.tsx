@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useStore } from '../store';
 import { num } from '../strings';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { FeedItem, Verse } from '../types';
 import { BookmarkIcon, FlagIcon, PencilIcon, ShareIcon } from './Icons';
 import { LivingRings } from './LivingRings';
@@ -151,7 +151,7 @@ export function VerseCard({ verse, width, height, active, top, bottom, onFlag, o
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   card: { flex: 1, backgroundColor: c.ground, paddingHorizontal: 28, justifyContent: 'space-between', overflow: 'hidden' },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   head: { fontFamily: f.regular, fontSize: 14, color: c.muted },
@@ -180,4 +180,4 @@ const st = StyleSheet.create({
   ghostText: { fontFamily: f.regular, fontSize: 15, color: c.text },
   solidBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: 16, borderRadius: 24, backgroundColor: c.accent },
   solidText: { fontFamily: f.semi, fontSize: 15, color: c.ink },
-});
+}));

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, NativeScrollEvent, NativeSyntheticEvent, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { c } from '../theme';
+import { c, themed } from '../theme';
 import { FeedItem, PaywallItem, StopItem, Verse } from '../types';
 import { VerseCard } from '../components/VerseCard';
 import { QuestionCard } from '../components/QuestionCard';
@@ -109,8 +109,8 @@ export function FeedScreen({ onOpen, visible }: { onOpen: (s: 'settings' | 'save
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   wrap: { flex: 1, backgroundColor: c.ground },
   bar: { position: 'absolute', right: 14, flexDirection: 'row', gap: 2 },
   icon: { width: 46, height: 48, alignItems: 'center', justifyContent: 'center' },
-});
+}));

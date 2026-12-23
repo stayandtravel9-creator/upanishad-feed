@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useStore } from '../store';
 import { FeedItem, FlagReason } from '../types';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { StringKey } from '../strings';
 import { Btn, Sheet, sheetStyles as ss } from './Sheet';
 
@@ -68,10 +68,10 @@ export function FlagSheet({ item, onClose }: { item: FeedItem | null; onClose: (
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   option: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: c.line, marginBottom: 8 },
   optionOn: { borderColor: c.accent },
   optionText: { fontFamily: f.regular, fontSize: 17, color: c.text },
   dot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: c.muted },
   dotOn: { borderColor: c.accent, backgroundColor: c.accent },
-});
+}));

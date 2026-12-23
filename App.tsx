@@ -4,7 +4,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { TiroDevanagariSanskrit_400Regular } from '@expo-google-fonts/tiro-devanagari-sanskrit';
-import { Mukta_400Regular, Mukta_500Medium, Mukta_600SemiBold } from '@expo-google-fonts/mukta';
+import { AnekDevanagari_400Regular, AnekDevanagari_500Medium, AnekDevanagari_600SemiBold } from '@expo-google-fonts/anek-devanagari';
+import { Eczar_600SemiBold } from '@expo-google-fonts/eczar';
 import { StoreProvider, useStore } from './src/store';
 import { c } from './src/theme';
 import { FeedScreen } from './src/screens/FeedScreen';
@@ -23,7 +24,7 @@ import { Ambience } from './src/sound';
 type Screen = 'feed' | 'settings' | 'saved' | 'editor' | 'meditate' | 'medEditor' | 'texts' | 'welcomeEditor' | 'jyotish' | 'jyotishEditor';
 
 function Root() {
-  const { ready, opened, sound } = useStore();
+  const { ready, opened, sound, theme } = useStore();
   const [screen, setScreen] = useState<Screen>('feed');
 
   // Android back button: one level up each time, then leave the app.
@@ -37,11 +38,12 @@ function Root() {
   }, [screen]);
 
   if (!ready) return <View style={{ flex: 1, backgroundColor: c.ground }} />;
-  if (!opened) return <OpeningScreen />;
+  if (!opened) return <OpeningScreen key={theme} />;
   const playing = sound && screen !== 'meditate';
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.ground }}>
+    <View key={theme} style={{ flex: 1, backgroundColor: c.ground }}>
+      <StatusBar style={c.light ? 'dark' : 'light'} />
       <Ambience on={playing} />
       {/* The feed stays mounted so the reader returns to the same verse. */}
       <FeedScreen onOpen={setScreen} visible={screen === 'feed'} />
@@ -58,23 +60,30 @@ function Root() {
   );
 }
 
+// The frame around the app: on a wide browser window the app stays a phone-width column.
+function Frame({ children }: { children: React.ReactNode }) {
+  useStore(); // redraw the frame when the theme changes
+  return (
+    <View style={{ flex: 1, backgroundColor: c.deep, alignItems: 'center' }}>
+      <StatusBar style={c.light ? 'dark' : 'light'} />
+      <View style={{ flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? 480 : undefined, overflow: 'hidden' }}>{children}</View>
+    </View>
+  );
+}
+
 export default function App() {
-  const [loaded] = useFonts({ TiroDevanagariSanskrit_400Regular, Mukta_400Regular, Mukta_500Medium, Mukta_600SemiBold });
+  const [loaded] = useFonts({ TiroDevanagariSanskrit_400Regular, AnekDevanagari_400Regular, AnekDevanagari_500Medium, AnekDevanagari_600SemiBold, Eczar_600SemiBold });
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
-      {/* On a wide browser window the app stays a phone-width column. */}
-      <View style={{ flex: 1, backgroundColor: c.deep, alignItems: 'center' }}>
-        <View style={{ flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? 480 : undefined, overflow: 'hidden' }}>
       {loaded ? (
         <StoreProvider>
-          <Root />
+          <Frame>
+            <Root />
+          </Frame>
         </StoreProvider>
       ) : (
-        <View style={{ flex: 1, backgroundColor: c.ground }} />
+        <View style={{ flex: 1, backgroundColor: c.deep }} />
       )}
-        </View>
-      </View>
     </SafeAreaProvider>
   );
 }

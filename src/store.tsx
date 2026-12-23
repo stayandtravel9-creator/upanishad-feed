@@ -9,6 +9,7 @@ import { defaultWelcome } from './data/welcome';
 import { defaultJyotish, JyotishConfig } from './jyotish';
 import { Birth } from './jyotish/astro';
 import { StringKey, tr } from './strings';
+import { applyTheme, DEFAULT_THEME, palettes, ThemeName } from './theme';
 
 type Persisted = {
   mode: LangMode;
@@ -41,6 +42,7 @@ type Persisted = {
   medSeconds: number; // all the time sat, ever
   jyotish: JyotishConfig; // the Jyotish section: on or off, paid or free, and the editor's corrections
   birth: Birth | null; // the reader's birth details; they stay on this phone
+  theme: ThemeName; // the colour theme the reader chose
 };
 
 const KEY = 'upanishad.state.v1';
@@ -77,6 +79,7 @@ const initial: Persisted = {
   medSeconds: 0,
   jyotish: defaultJyotish,
   birth: null,
+  theme: DEFAULT_THEME,
 };
 
 type Store = Persisted & {
@@ -88,6 +91,7 @@ type Store = Persisted & {
   setScenes: (on: boolean) => void;
   setSound: (on: boolean) => void;
   setBirth: (b: Birth | null) => void;
+  setTheme: (name: ThemeName) => void;
   completeWelcome: (intent: string | null, book: BookId, mode: ReadMode) => void;
   askAgain: () => void;
   feed: (FeedItem | PaywallItem | StopItem)[]; // what this reader sees
@@ -169,6 +173,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (!loaded.deviceId) loaded.deviceId = newId() + newId();
       if (loaded.mode === 'hi' || loaded.mode === 'en') loaded.lang = loaded.mode;
       if (!books.some((b) => b.id === loaded.book)) loaded.book = 'katha';
+      if (!palettes[loaded.theme]) loaded.theme = DEFAULT_THEME;
+      applyTheme(loaded.theme);
       if (!alive) return;
       setState(loaded);
       setReady(true);
@@ -264,6 +270,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     skipStop: () => setState((s) => ({ ...s, stopAt: { ...s.stopAt, [s.book]: stopAt + every }, pushes: { ...s.pushes, [s.book]: 0 } })),
     setSound: (sound) => patch({ sound }),
     setBirth: (birth) => patch({ birth }),
+    setTheme: (theme) => {
+      applyTheme(theme);
+      patch({ theme });
+    },
     completeWelcome: (intent, book, m) =>
       setState((s) => ({ ...s, opened: true, intent, book, defaultMode: m, modes: { ...s.modes, [book]: m } })),
     askAgain: () => patch({ opened: false }),

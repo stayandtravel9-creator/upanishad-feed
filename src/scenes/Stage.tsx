@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import Svg from 'react-native-svg';
-import { tone, Tones } from '../theme';
+import { tone, Tones, themed } from '../theme';
 import { Bi } from '../types';
 
 // The paper-cut stage at the bottom of a verse card. A scene is a list of actors;
@@ -121,6 +121,6 @@ export function Stage({ scene, active, dim, width }: { scene: SceneSpec; active:
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   stage: { position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden' },
-});
+}));

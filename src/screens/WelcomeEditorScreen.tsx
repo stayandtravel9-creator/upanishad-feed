@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useStore } from '../store';
 import { Bi, WelcomeConfig, WelcomeOption } from '../types';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { books } from '../data/books';
 import { Btn, Sheet, sheetStyles as ss } from '../components/Sheet';
 import { BiRow, medStyles as ms } from './MedEditorScreen';
@@ -98,9 +98,9 @@ export function WelcomeEditorScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   pill: { height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: c.border, justifyContent: 'center' },
   pillOn: { backgroundColor: c.text, borderColor: c.text },
   pillText: { fontFamily: f.medium, fontSize: 15, color: c.soft },
   pillTextOn: { color: c.ink },
-});
+}));

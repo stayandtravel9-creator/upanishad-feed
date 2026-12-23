@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { BookId, ReadMode } from '../types';
 import { bookOf, books } from '../data/books';
 
@@ -125,7 +125,7 @@ export function OpeningScreen() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   wrap: { flex: 1, backgroundColor: c.ground },
   inner: { flexGrow: 1, paddingHorizontal: 28, justifyContent: 'space-between', gap: 28 },
   langRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 4 },
@@ -133,7 +133,7 @@ const st = StyleSheet.create({
   lang: { fontFamily: f.medium, fontSize: 15, color: c.muted },
   rule: { width: 48, height: 2, backgroundColor: c.accent, marginBottom: 24 },
   qHi: { fontFamily: f.sanskrit, fontSize: 30, lineHeight: 50, color: c.text },
-  qEn: { fontFamily: f.semi, fontSize: 30, lineHeight: 40, color: c.text },
+  qEn: { fontFamily: f.display, fontSize: 30, lineHeight: 40, color: c.text },
   option: { minHeight: 58, justifyContent: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.line },
   optionText: { fontFamily: f.regular, fontSize: 19, lineHeight: 28, color: c.text },
   label: { fontFamily: f.medium, fontSize: 13, letterSpacing: 1.1, color: c.accent, marginBottom: 10 },
@@ -149,4 +149,4 @@ const st = StyleSheet.create({
   textBtn: { height: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
   textBtnText: { fontFamily: f.medium, fontSize: 15, color: c.accent },
   kashi: { fontFamily: f.regular, fontSize: 13, letterSpacing: 1.2, color: c.muted, textAlign: 'center', marginTop: 14 },
-});
+}));

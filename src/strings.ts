@@ -11,6 +11,7 @@ const s = {
   arjuna: { hi: 'अर्जुन कहते हैं', en: 'Arjuna speaks' },
   krishna: { hi: 'श्रीकृष्ण कहते हैं', en: 'Krishna speaks' },
   texts: { hi: 'ग्रंथ', en: 'Texts' },
+  themeTitle: { hi: 'रंग', en: 'Theme' },
   jyotish: { hi: 'ज्योतिष', en: 'Jyotish' },
   jyIntro: { hi: 'जन्म के समय ग्रह कहाँ थे, यह गणना से निकलता है। उस पर परंपरा क्या कहती है, वह नीचे है, स्रोत के साथ।', en: 'Where the planets stood at your birth is calculated. What the tradition says about it follows, with its source.' },
   jyBirth: { hi: 'जन्म का विवरण', en: 'Birth details' },

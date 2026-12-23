@@ -3,7 +3,7 @@ import { Animated, Easing, Pressable, StyleSheet, Text, Vibration, View } from '
 import Svg, { Circle } from 'react-native-svg';
 import { useStore } from '../store';
 import { num } from '../strings';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { FeedItem, Practice } from '../types';
 import { PencilIcon } from './Icons';
 
@@ -90,7 +90,7 @@ export function PracticeCard({ item, active, top, bottom, onEdit }: Props) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   card: { flex: 1, backgroundColor: c.ground, paddingHorizontal: 28, justifyContent: 'space-between' },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   head: { fontFamily: f.medium, fontSize: 14, letterSpacing: 1.1, color: c.accent },
@@ -104,4 +104,4 @@ const st = StyleSheet.create({
   btn: { height: 48, paddingHorizontal: 24, borderRadius: 24, borderWidth: 1, borderColor: c.border, justifyContent: 'center' },
   btnText: { fontFamily: f.regular, fontSize: 15, color: c.soft },
   editBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-});
+}));

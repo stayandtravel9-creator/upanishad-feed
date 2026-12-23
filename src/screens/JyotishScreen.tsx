@@ -3,7 +3,7 @@ import { Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'r
 import { online } from '../api';
 import { useStore } from '../store';
 import { num, StringKey } from '../strings';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { Lang, Verse } from '../types';
 import { bookOf } from '../data/books';
 import { Birth, Chart, GRAHAS, makeChart, runningDasha } from '../jyotish/astro';
@@ -287,7 +287,7 @@ export function JyotishScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   intro: { fontFamily: f.regular, fontSize: 17, lineHeight: 27, color: c.soft, marginBottom: 4 },
   boxes: { flexDirection: 'row', gap: 10 },
   box: { flexGrow: 1, flexBasis: 0, minWidth: 0, width: 0, textAlign: 'center', minHeight: 54 },
@@ -319,4 +319,4 @@ const st = StyleSheet.create({
   sloka: { fontFamily: f.sanskrit, fontSize: 17, lineHeight: 30, color: c.soft },
   source: { fontFamily: f.regular, fontSize: 13, lineHeight: 19, color: c.muted, marginTop: 16 },
   disclaimer: { fontFamily: f.regular, fontSize: 14, lineHeight: 22, color: c.muted, marginTop: 22 },
-});
+}));

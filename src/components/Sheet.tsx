@@ -1,6 +1,6 @@
 import React from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 
 // A bottom sheet used for notes, reports, editing and the editor key.
 export function Sheet({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
@@ -30,7 +30,7 @@ export function Btn({ label, onPress, kind = 'solid', disabled }: { label: strin
   );
 }
 
-export const sheetStyles = StyleSheet.create({
+export const sheetStyles = themed(() => StyleSheet.create({
   input: {
     borderWidth: 1, borderColor: c.border, borderRadius: 12, padding: 14, color: c.text,
     fontFamily: f.regular, fontSize: 17, lineHeight: 26, textAlignVertical: 'top', backgroundColor: c.ground,
@@ -38,9 +38,9 @@ export const sheetStyles = StyleSheet.create({
   label: { fontFamily: f.medium, fontSize: 14, color: c.muted, marginTop: 16, marginBottom: 6 },
   row: { flexDirection: 'row', gap: 12, marginTop: 20 },
   hint: { fontFamily: f.regular, fontSize: 15, lineHeight: 22, color: c.muted, marginBottom: 12 },
-});
+}));
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   wrap: { flex: 1, justifyContent: 'flex-end' },
   scrim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)' },
   sheet: { backgroundColor: c.panel, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 24, paddingBottom: 32, maxHeight: '88%' },
@@ -49,4 +49,4 @@ const st = StyleSheet.create({
   solid: { backgroundColor: c.accent },
   ghost: { borderWidth: 1, borderColor: c.border },
   btnText: { fontFamily: f.semi, fontSize: 16 },
-});
+}));

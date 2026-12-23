@@ -37,7 +37,7 @@ Everything in the last three is edited in the app: Settings > Editor mode > Medi
 
 ## Colours
 
-`src/theme.ts` holds four palettes: `peacock` (the default), `gold`, `maroon` and `night`. To switch, change `DEFAULT_PALETTE` at the top of that file. Then match the app icon and splash to it:
+`src/theme.ts` holds four themes the reader chooses between in Settings: `peacock` (the default), `kashi`, `ember` and `sandstone`. See the 0.8.0 section below.
 
 1. `python3 scripts/make_icons.py "<ground>" "<accent>"` with that palette's two colours.
 2. Replace the ground colour in `app.json`, `pwa/manifest.json` and `scripts/make-pwa.mjs`.
@@ -135,3 +135,10 @@ A birth chart calculated on the phone, and readings from a rule library. Hidden 
 - **Wording rules** are at the top of `rules.ts`: associations, not predictions; no divorce, death or illness forecasts; steps are conduct, not rituals or gems; verses are linked by theme only.
 - **Paid**: with "Readings need a subscription" on (the default), a reader without a subscription sees the chart and which rules apply, and the Subscribe button. Server setting name: `jyotish`.
 - Birth details are stored on the phone only and are not sent to the server.
+
+## 0.8.0: Four themes the reader chooses, and new fonts
+
+- **Themes**: Peacock (dark green and marigold), Kashi morning (ivory and saffron orange), Ember (warm black and orange) and Sandstone (sand and indigo). The reader picks one at the top of Settings; it is saved on the phone and applied at once. To change the default, set `DEFAULT_THEME` in `src/theme.ts`; to add a theme, add a palette to `palettes` and a name to `themeLabels`.
+- **How it works**: `c` and `tone` are refilled in place when the theme changes, and the app redraws. Style sheets must be made with `themed(() => StyleSheet.create({...}))` so they pick up the new colours. Never copy a colour out of `c` at the top level of a file.
+- **Fonts**: Eczar for titles and large numbers, Anek Devanagari for all other text (both cover Hindi and English), Tiro Devanagari Sanskrit for the verses. All three are under the SIL Open Font License. Mukta is no longer used.
+- The older `gold`, `maroon` and `night` palettes and the `EXPO_PUBLIC_PALETTE` build option are gone.

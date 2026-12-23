@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useStore } from '../store';
 import { num } from '../strings';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { FeedItem, Question } from '../types';
 import { PencilIcon } from './Icons';
 import { Btn, Sheet, sheetStyles as ss } from './Sheet';
@@ -69,13 +69,13 @@ export function QuestionCard({ item, top, bottom, onEdit }: { item: Question; to
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   card: { flex: 1, backgroundColor: c.accent, paddingHorizontal: 28, justifyContent: 'space-between' },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   head: { fontFamily: f.medium, fontSize: 14, letterSpacing: 1.1, color: c.inkSoft },
   rule: { width: 48, height: 2, backgroundColor: c.ink, marginBottom: 24 },
   qHi: { fontFamily: f.sanskrit, fontSize: 34, lineHeight: 54, color: c.ink },
-  qEn: { fontFamily: f.semi, fontSize: 32, lineHeight: 42, color: c.ink },
+  qEn: { fontFamily: f.display, fontSize: 32, lineHeight: 42, color: c.ink },
   noteBox: { marginTop: 24, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: c.inkSoft },
   noteLabel: { fontFamily: f.medium, fontSize: 13, color: c.inkSoft, marginBottom: 4 },
   note: { fontFamily: f.regular, fontSize: 16, lineHeight: 24, color: c.ink },
@@ -83,4 +83,4 @@ const st = StyleSheet.create({
   btnText: { fontFamily: f.medium, fontSize: 16, color: c.text },
   editBtn: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: c.ink, alignItems: 'center', justifyContent: 'center' },
   swipe: { fontFamily: f.regular, fontSize: 15, color: c.inkSoft, textAlign: 'center', marginTop: 14 },
-});
+}));

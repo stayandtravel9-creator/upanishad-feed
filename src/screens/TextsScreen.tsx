@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useStore } from '../store';
 import { num } from '../strings';
 import { sat, sittingsLabel } from '../time';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { books } from '../data/books';
 import { Page } from './Page';
 
@@ -62,7 +62,7 @@ export function TextsScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   card: { borderWidth: 1, borderColor: c.border, borderRadius: 18, padding: 20, marginBottom: 14, backgroundColor: c.panel },
   cardOn: { borderColor: c.accent },
   now: { fontFamily: f.medium, fontSize: 13, letterSpacing: 1, color: c.accent, marginBottom: 8 },
@@ -79,4 +79,4 @@ const st = StyleSheet.create({
   pillTextOn: { color: c.ink },
   total: { fontFamily: f.regular, fontSize: 15, color: c.muted, marginBottom: 8 },
   count: { fontFamily: f.regular, fontSize: 14, color: c.muted, marginTop: 12 },
-});
+}));

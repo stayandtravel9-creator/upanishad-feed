@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useStore } from '../store';
 import { num } from '../strings';
 import { sat, sittingsLabel } from '../time';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 
 // In "read and meditate": the reading stops here and the reader is asked to sit.
 // "One more verse" pushes this stop (and so every later stop) one verse on; after it has
@@ -35,14 +35,14 @@ export function StopCard({ top, bottom, onMeditate }: { top: number; bottom: num
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   card: { flex: 1, backgroundColor: c.ground, paddingHorizontal: 28, justifyContent: 'space-between' },
   rule: { width: 48, height: 2, backgroundColor: c.accent, marginBottom: 24 },
-  title: { fontFamily: f.semi, fontSize: 36, lineHeight: 48, color: c.text },
+  title: { fontFamily: f.display, fontSize: 36, lineHeight: 48, color: c.text },
   body: { fontFamily: f.regular, fontSize: 19, lineHeight: 30, color: c.soft, marginTop: 12 },
   total: { fontFamily: f.regular, fontSize: 15, color: c.muted, marginTop: 22 },
   btn: { height: 54, borderRadius: 27, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' },
   btnText: { fontFamily: f.semi, fontSize: 17, color: c.ink },
   textBtn: { height: 52, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
   textBtnText: { fontFamily: f.medium, fontSize: 16, color: c.accent },
-});
+}));

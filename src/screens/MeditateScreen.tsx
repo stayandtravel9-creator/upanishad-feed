@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
 import { num } from '../strings';
 import { sat, sittingsLabel } from '../time';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { MedLevel } from '../types';
 import { cancelAlarm, prepareRing, remindersSupported, scheduleEndAlarm, setDailyReminders, startRing, stopRing } from '../notify';
 import { Btn } from '../components/Sheet';
@@ -288,11 +288,11 @@ export function MeditateScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   intro: { fontFamily: f.regular, fontSize: 20, lineHeight: 32, color: c.text },
   body: { fontFamily: f.regular, fontSize: 17, lineHeight: 27, color: c.soft },
   plan: { fontFamily: f.semi, fontSize: 24, lineHeight: 36, color: c.text },
-  day: { fontFamily: f.semi, fontSize: 34, lineHeight: 44, color: c.text },
+  day: { fontFamily: f.display, fontSize: 34, lineHeight: 44, color: c.text },
   dayOf: { fontFamily: f.regular, fontSize: 20, color: c.muted },
   instruction: { fontFamily: f.regular, fontSize: 20, lineHeight: 33, color: c.text },
   timeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
@@ -312,4 +312,4 @@ const st = StyleSheet.create({
   solidText: { fontFamily: f.semi, fontSize: 18, color: c.ink },
   ghost: { height: 48, paddingHorizontal: 24, borderRadius: 24, borderWidth: 1, borderColor: c.border, justifyContent: 'center' },
   ghostText: { fontFamily: f.regular, fontSize: 15, color: c.soft },
-});
+}));

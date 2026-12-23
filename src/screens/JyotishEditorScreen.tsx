@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useStore } from '../store';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { groups, rules, RuleEdit, withEdit } from '../jyotish';
 import { Btn, Sheet, sheetStyles as ss } from '../components/Sheet';
 import { Page, pg } from './Page';
@@ -114,6 +114,6 @@ export function JyotishEditorScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   badge: { fontFamily: f.medium, fontSize: 13, color: c.muted },
-});
+}));

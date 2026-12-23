@@ -3,7 +3,7 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useStore } from '../store';
 import { online } from '../api';
 import { StringKey } from '../strings';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 
 // Shown as the last card when the paywall is on and the reader is not a member.
 export function PaywallCard({ top, bottom }: { top: number; bottom: number }) {
@@ -60,10 +60,10 @@ export function PaywallCard({ top, bottom }: { top: number; bottom: number }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   card: { flex: 1, backgroundColor: c.ground, paddingHorizontal: 28, justifyContent: 'space-between' },
   rule: { width: 48, height: 2, backgroundColor: c.accent, marginBottom: 24 },
-  title: { fontFamily: f.semi, fontSize: 32, lineHeight: 44, color: c.text },
+  title: { fontFamily: f.display, fontSize: 32, lineHeight: 44, color: c.text },
   body: { fontFamily: f.regular, fontSize: 18, lineHeight: 28, color: c.soft, marginTop: 12 },
   price: { fontFamily: f.semi, fontSize: 24, color: c.accent, marginTop: 24 },
   msg: { fontFamily: f.regular, fontSize: 15, color: c.muted, marginTop: 16 },
@@ -71,4 +71,4 @@ const st = StyleSheet.create({
   solidText: { fontFamily: f.semi, fontSize: 17, color: c.ink },
   ghost: { height: 50, borderRadius: 25, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
   ghostText: { fontFamily: f.regular, fontSize: 15, color: c.soft },
-});
+}));

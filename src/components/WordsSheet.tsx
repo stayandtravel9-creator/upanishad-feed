@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useStore } from '../store';
 import { grammar } from '../grammar';
 import { Verse, Word, WordLayer } from '../types';
-import { c, f } from '../theme';
+import { c, f, themed } from '../theme';
 import { Btn, Sheet, sheetStyles as ss } from './Sheet';
 
 // Tap a word to see what it means and what job it does in the sentence.
@@ -139,7 +139,7 @@ export function WordsSheet({ verse, onClose }: { verse: Verse | null; onClose: (
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: c.border, justifyContent: 'center' },
   chipOn: { backgroundColor: c.accent, borderColor: c.accent },
@@ -155,4 +155,4 @@ const st = StyleSheet.create({
   note: { fontFamily: f.regular, fontSize: 17, lineHeight: 27, color: c.text },
   link: { height: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   linkText: { fontFamily: f.medium, fontSize: 15, color: c.accent },
-});
+}));
